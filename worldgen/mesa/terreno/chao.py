@@ -578,7 +578,28 @@ def _plantas_validas(c: Chao):
 
 
 def calcular(t, world, veg: dict, reserva=None) -> Chao:
-    """reserva = (sem_arvore, sem_planta) das marcas da mesa (terreno/marcas.py), ou None."""
+    """reserva = (sem_arvore, sem_planta) das marcas da mesa (terreno/marcas.py), ou None. O chão antes da reserva fica guardado (guarda.py):
+    mudar uma obra de lugar só refaz o fim da conta."""
+    from . import guarda
+    cfg = (veg or {}).get("chao") or {}
+    ag = t.agua
+    chave = guarda.resumo(CODIGO_DO_CHAO(), cfg, t.origem, t.h, t.bioma, t.grosso, t.biomas, t.vitrine.id,
+                          getattr(t.vitrine, "semente", None), ag.nivel, ag.dono, ag.leito, ag.pedras, ag.rocha, ag.donos, ag.lagos, ag.rios,
+                          [b.spec for b in world.biomes.list])
+    c = guarda.buscar(f"chao_{t.vitrine.id}", chave)
+    if c is None:
+        c = _sem_reserva(t, world, veg)
+        guarda.guardar(f"chao_{t.vitrine.id}", chave, c)
+    return _com_reserva(c, t, cfg, reserva)
+
+
+def CODIGO_DO_CHAO() -> str:
+    from . import guarda
+    return guarda.codigo("mesa/terreno/*.py", "osw/**/*.py", "mesa/mundo.py", fora=("arvores.py", "gigantes.py", "guardado.py", "regiao.py", "mapa.py",
+                                                                                    "marcas.py", "guarda.py"))
+
+
+def _sem_reserva(t, world, veg: dict) -> Chao:
     cfg = (veg or {}).get("chao") or {}
     tipos = cfg.get("tipos") or {}
     ox, oz = t.origem
@@ -752,6 +773,21 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
     for i, b in enumerate(cfg.get("beiras") or []):
         _beira(c, b, Xw, Zw, sem + 1200 + 13 * i)
     _limpar_passagem(c, tipos, g, cfg)
+    return c
+
+
+def _com_reserva(c: Chao, t, cfg: dict, reserva) -> Chao:
+    """O fim da conta: a reserva das marcas, a pedra no ar, a hera e os degraus."""
+    tipos = cfg.get("tipos") or {}
+    if not tipos:
+        return c
+    from osw.core import seeds
+    sem = seeds.seed("mesa", getattr(t.vitrine, "semente", None) or t.vitrine.id, "chao") & 0x7FFFFFFF
+    ox, oz = t.origem
+    tz, tx = t.h.shape
+    X, Z = Grade.blocos(0, 0, tx, tz).malha()
+    Xw = np.floor(X).astype(np.int64) + ox
+    Zw = np.floor(Z).astype(np.int64) + oz
     sem_planta = None
     if reserva is not None:
         c.sem_arvore, sem_planta = reserva

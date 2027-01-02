@@ -158,6 +158,10 @@ def construir() -> Obra:
     for x, z in ((-3, V0), (-3, V1)):                                                        # a meia coluna que encostava na parede de lá
         for y in range(QUARTO + 1, alto[-3]):
             o.por(x, y, z, S("stripped_dark_oak_log", axis="y"))
+    for z in (V0, V1):                                                                       # as quinas: um mourão fecha os dois lados, que o parapeito só fecha um
+        o.por(F0, QUARTO + 1, z, S("stripped_dark_oak_log", axis="y"))
+    for y in range(QUARTO + 1, alto[-3]):                                                    # o vão entre o esteio e a parede, em cima da viga que não achou parede
+        o.por(-2, y, -8, S("stripped_dark_oak_log", axis="y"), so_vazio=True)
     perna(F0, -2, QUARTO - 1, pau())
     perna(F0, -8, QUARTO - 1, pau())
     perna(-2, -8, QUARTO - 1, pau())
@@ -173,7 +177,7 @@ def construir() -> Obra:
     o.por(F0, topo + 1, -7, S("stone_button", face="wall", facing="south", powered=False))
 
     # ================================================================ do cais para a terra
-    for x in (1, 2):
+    for x in (0, 1, 2, 3):                                                                   # de esteio a esteio: com dois degraus no meio, sobrava um vão de cada lado
         escada_de_terreno(o, x, 2, "south", 0, material="spruce")
 
     # ================================================================ a balsa: um tabuado chato, com a corda de guiar de um lado
@@ -253,7 +257,4 @@ def construir() -> Obra:
     dg.musgo_na_base(o, ate_y=-1, chance=0.3)
     arrematar(o, guarda="dark_oak_fence")
     rejunte(o)
-    for y in range(o.g(0, 4) + 1, 0):                                                        # a cova ao lado do último degrau
-        o.por(0, y, 4, S("grass_block", snowy=False) if y == -1 else S("dirt"), so_vazio=True)
-    o.por(0, -1, 3, S("spruce_planks"), so_vazio=True)
     return o

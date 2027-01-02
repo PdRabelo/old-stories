@@ -39,7 +39,7 @@ NO_CHAO = {
     "oldstories:river_pebbles": {"look": 5},
     "oldstories:driftwood": {"look": 4},
 }
-COLUNAS = (CORTINA, CORDA, RAIZ, MUSGO, JUNCO)
+COLUNAS = (CORTINA, CORDA, RAIZ, MUSGO, JUNCO, "oldstories:glowing_waterweed")
 MOLHAM = (RAIZ, JUNCO)                                     # as que têm waterlogged
 SOBRE_AGUA = ("minecraft:lily_pad", FLOR_DAGUA)            # boiam: o bloco acima da água
 ACEITAS = (*NO_CHAO, JUNCO)                                # o que o chão sabe pôr

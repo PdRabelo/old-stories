@@ -244,7 +244,7 @@ def construir() -> Obra:
     for y, h in ((1, "lower"), (2, "upper")):
         o.por(fx, y, 2, S("spruce_door", facing="east", half=h, hinge="left", open=False, powered=False))
     escada_de_terreno(o, fx, 2, "west", 0, material="cobblestone", soleira=True)
-    o.por(fx - 1, 2, 1, papel("rede", facing="west", part="single"), so_vazio=True)
+    o.por(fx - 1, 2, 1, papel("rolo_corda", face="wall", facing="west", look=1), so_vazio=True)
     nz = norte - 1
     for x in (-1, 4):
         for y in range(o.g(x, nz - 1) + 1, 3):

@@ -47,6 +47,8 @@ def rotate_state(s: State) -> State:
     d = dict(s.props)
     if "facing" in d and d["facing"] in _CW:
         d["facing"] = _CW[d["facing"]]
+    if d.get("axis") == "z" and d.get("part") in ("end_a", "end_b"):      # a viga da forja: a ponta do norte vira a do leste, que é a outra
+        d["part"] = "end_b" if d["part"] == "end_a" else "end_a"
     if "axis" in d and d["axis"] in ("x", "z"):
         d["axis"] = "z" if d["axis"] == "x" else "x"
     sides = {k: d[k] for k in ("north", "east", "south", "west") if k in d}

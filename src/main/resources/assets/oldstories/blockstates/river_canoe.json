@@ -19,10 +19,10 @@
       "model": "oldstories:block/piece/river_canoe_floor_v5"
     },
     "face=floor,facing=north,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0"
+      "model": "oldstories:block/piece/river_canoe_floor_v6"
     },
     "face=floor,facing=north,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1"
+      "model": "oldstories:block/piece/river_canoe_floor_v0"
     },
     "face=floor,facing=south,look=0": {
       "model": "oldstories:block/piece/river_canoe_floor_v0",
@@ -49,11 +49,11 @@
       "y": 180
     },
     "face=floor,facing=south,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 180
     },
     "face=floor,facing=south,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 180
     },
     "face=floor,facing=west,look=0": {
@@ -81,11 +81,11 @@
       "y": 270
     },
     "face=floor,facing=west,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 270
     },
     "face=floor,facing=west,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 270
     },
     "face=floor,facing=east,look=0": {
@@ -113,11 +113,11 @@
       "y": 90
     },
     "face=floor,facing=east,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 90
     },
     "face=floor,facing=east,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 90
     },
     "face=wall,facing=north,look=0": {
@@ -139,10 +139,10 @@
       "model": "oldstories:block/piece/river_canoe_floor_v5"
     },
     "face=wall,facing=north,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0"
+      "model": "oldstories:block/piece/river_canoe_floor_v6"
     },
     "face=wall,facing=north,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1"
+      "model": "oldstories:block/piece/river_canoe_floor_v0"
     },
     "face=wall,facing=south,look=0": {
       "model": "oldstories:block/piece/river_canoe_floor_v0",
@@ -169,11 +169,11 @@
       "y": 180
     },
     "face=wall,facing=south,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 180
     },
     "face=wall,facing=south,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 180
     },
     "face=wall,facing=west,look=0": {
@@ -201,11 +201,11 @@
       "y": 270
     },
     "face=wall,facing=west,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 270
     },
     "face=wall,facing=west,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 270
     },
     "face=wall,facing=east,look=0": {
@@ -233,11 +233,11 @@
       "y": 90
     },
     "face=wall,facing=east,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 90
     },
     "face=wall,facing=east,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 90
     },
     "face=wall2,facing=north,look=0": {
@@ -259,10 +259,10 @@
       "model": "oldstories:block/piece/river_canoe_floor_v5"
     },
     "face=wall2,facing=north,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0"
+      "model": "oldstories:block/piece/river_canoe_floor_v6"
     },
     "face=wall2,facing=north,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1"
+      "model": "oldstories:block/piece/river_canoe_floor_v0"
     },
     "face=wall2,facing=south,look=0": {
       "model": "oldstories:block/piece/river_canoe_floor_v0",
@@ -289,11 +289,11 @@
       "y": 180
     },
     "face=wall2,facing=south,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 180
     },
     "face=wall2,facing=south,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 180
     },
     "face=wall2,facing=west,look=0": {
@@ -321,11 +321,11 @@
       "y": 270
     },
     "face=wall2,facing=west,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 270
     },
     "face=wall2,facing=west,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 270
     },
     "face=wall2,facing=east,look=0": {
@@ -353,11 +353,11 @@
       "y": 90
     },
     "face=wall2,facing=east,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 90
     },
     "face=wall2,facing=east,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 90
     },
     "face=wall4,facing=north,look=0": {
@@ -379,10 +379,10 @@
       "model": "oldstories:block/piece/river_canoe_floor_v5"
     },
     "face=wall4,facing=north,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0"
+      "model": "oldstories:block/piece/river_canoe_floor_v6"
     },
     "face=wall4,facing=north,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1"
+      "model": "oldstories:block/piece/river_canoe_floor_v0"
     },
     "face=wall4,facing=south,look=0": {
       "model": "oldstories:block/piece/river_canoe_floor_v0",
@@ -409,11 +409,11 @@
       "y": 180
     },
     "face=wall4,facing=south,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 180
     },
     "face=wall4,facing=south,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 180
     },
     "face=wall4,facing=west,look=0": {
@@ -441,11 +441,11 @@
       "y": 270
     },
     "face=wall4,facing=west,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 270
     },
     "face=wall4,facing=west,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 270
     },
     "face=wall4,facing=east,look=0": {
@@ -473,11 +473,11 @@
       "y": 90
     },
     "face=wall4,facing=east,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 90
     },
     "face=wall4,facing=east,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 90
     },
     "face=wall6,facing=north,look=0": {
@@ -499,10 +499,10 @@
       "model": "oldstories:block/piece/river_canoe_floor_v5"
     },
     "face=wall6,facing=north,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0"
+      "model": "oldstories:block/piece/river_canoe_floor_v6"
     },
     "face=wall6,facing=north,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1"
+      "model": "oldstories:block/piece/river_canoe_floor_v0"
     },
     "face=wall6,facing=south,look=0": {
       "model": "oldstories:block/piece/river_canoe_floor_v0",
@@ -529,11 +529,11 @@
       "y": 180
     },
     "face=wall6,facing=south,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 180
     },
     "face=wall6,facing=south,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 180
     },
     "face=wall6,facing=west,look=0": {
@@ -561,11 +561,11 @@
       "y": 270
     },
     "face=wall6,facing=west,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 270
     },
     "face=wall6,facing=west,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 270
     },
     "face=wall6,facing=east,look=0": {
@@ -593,11 +593,11 @@
       "y": 90
     },
     "face=wall6,facing=east,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 90
     },
     "face=wall6,facing=east,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 90
     },
     "face=ceiling,facing=north,look=0": {
@@ -619,10 +619,10 @@
       "model": "oldstories:block/piece/river_canoe_floor_v5"
     },
     "face=ceiling,facing=north,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0"
+      "model": "oldstories:block/piece/river_canoe_floor_v6"
     },
     "face=ceiling,facing=north,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1"
+      "model": "oldstories:block/piece/river_canoe_floor_v0"
     },
     "face=ceiling,facing=south,look=0": {
       "model": "oldstories:block/piece/river_canoe_floor_v0",
@@ -649,11 +649,11 @@
       "y": 180
     },
     "face=ceiling,facing=south,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 180
     },
     "face=ceiling,facing=south,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 180
     },
     "face=ceiling,facing=west,look=0": {
@@ -681,11 +681,11 @@
       "y": 270
     },
     "face=ceiling,facing=west,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 270
     },
     "face=ceiling,facing=west,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 270
     },
     "face=ceiling,facing=east,look=0": {
@@ -713,11 +713,11 @@
       "y": 90
     },
     "face=ceiling,facing=east,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 90
     },
     "face=ceiling,facing=east,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 90
     },
     "face=lying,facing=north,look=0": {
@@ -739,10 +739,10 @@
       "model": "oldstories:block/piece/river_canoe_floor_v5"
     },
     "face=lying,facing=north,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0"
+      "model": "oldstories:block/piece/river_canoe_floor_v6"
     },
     "face=lying,facing=north,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1"
+      "model": "oldstories:block/piece/river_canoe_floor_v0"
     },
     "face=lying,facing=south,look=0": {
       "model": "oldstories:block/piece/river_canoe_floor_v0",
@@ -769,11 +769,11 @@
       "y": 180
     },
     "face=lying,facing=south,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 180
     },
     "face=lying,facing=south,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 180
     },
     "face=lying,facing=west,look=0": {
@@ -801,11 +801,11 @@
       "y": 270
     },
     "face=lying,facing=west,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 270
     },
     "face=lying,facing=west,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 270
     },
     "face=lying,facing=east,look=0": {
@@ -833,11 +833,11 @@
       "y": 90
     },
     "face=lying,facing=east,look=6": {
-      "model": "oldstories:block/piece/river_canoe_floor_v0",
+      "model": "oldstories:block/piece/river_canoe_floor_v6",
       "y": 90
     },
     "face=lying,facing=east,look=7": {
-      "model": "oldstories:block/piece/river_canoe_floor_v1",
+      "model": "oldstories:block/piece/river_canoe_floor_v0",
       "y": 90
     }
   }

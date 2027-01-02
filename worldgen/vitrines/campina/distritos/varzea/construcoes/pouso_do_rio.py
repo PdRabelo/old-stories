@@ -8,7 +8,7 @@ Coordenadas: x leste, z sul, y=0 o nível do rio (62). A trilha em volta do rema
 
 from __future__ import annotations
 
-from mesa.obra import natureza as nt
+from mesa.obra import formacao, natureza as nt
 from mesa.obra.encaixe import rejunte
 from mesa.obra.kit import Obra, S, papel
 from mesa.obra.lugar import no_lugar
@@ -42,7 +42,8 @@ def construir() -> Obra:
             y = max((y for y in range(0, 7) if o.cheio(x, y, z)), default=None)
             if y and o.get(x, y, z).name.endswith(("_wood", "_log")) and o.ruido("musgo", x, z, 1.8) > 0.5 and not o.cheio(x, y + 1, z):
                 o.por(x, y + 1, z, S("moss_carpet"))
-    for x in (4, 5, 6):                                                                      # a rede que Kaelor diz que o Bocudo rasgou, presa no tronco
+    vao = [x for x in (4, 5, 6) if any(o.cheio(x, y, -8) and not o.cheio(x, y, -7) for y in (1, 2))]
+    for x in vao if len(vao) > 1 else ():                                                    # a rede que Kaelor diz que o Bocudo rasgou, presa no tronco
         y = next((y for y in (1, 2) if o.cheio(x, y, -7 - 1) and not o.cheio(x, y, -7)), None)
         if y and not o.cheio(x, y, -7):
             o.por(x, y, -7, papel("rede", facing="south", part="single"))
@@ -78,6 +79,7 @@ def construir() -> Obra:
     o.nota("o pouso (a céu aberto): ninguém mora; Maerwen passa de manhã. Uma pedra para cada pessoa que o rio trouxe")
     for x, z in ((-1, -12), (-1, -11), (1, -7)):                                             # a toca debaixo da raiz, onde o pé entrava e não saía
         for y in range(o.g(x, z) + 1, 4):
-            o.por(x, y, z, S("rooted_dirt"), so_vazio=True)
+            o.por(x, y, z, S("muddy_mangrove_roots", axis="y"), so_vazio=True)
     rejunte(o)
+    formacao.sem_terra_nua(o, lambda x, y, z: S("muddy_mangrove_roots", axis="y"))
     return o

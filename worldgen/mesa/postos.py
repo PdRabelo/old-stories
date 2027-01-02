@@ -132,8 +132,9 @@ def calcular(pasta_vitrine: Path, relatorio: dict) -> dict:
         arq = distritos.obra(pasta_vitrine, cid)
         if not arq.exists() or item.get("y0") is None:
             continue
-        obra, blocos = ob.construir(arq)
-        locais = postos_locais(obra, blocos)
+        locais = item.get("postos")
+        if locais is None:                           # a obra de lote já traz os dela do construir; a da mesa roda aqui
+            locais = postos_locais(*ob.construir(arq))
         out[cid] = {"marca": item.get("marca"), "pos": list(item["pos"]), "rot": int(item.get("rot", 0)),
                     "y0": int(item["y0"]),
                     "postos": [no_mundo(p, item["pos"], int(item.get("rot", 0)), item["y0"], origem) for p in locais]}

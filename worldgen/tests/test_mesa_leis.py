@@ -62,6 +62,20 @@ def test_vao_acusa_o_buraco_no_piso_e_cala_a_escada():
     assert not julga([("cais", piso | {(4, 1, 4): TABUA})], "vao", base)
 
 
+def test_vao_cala_o_rego_a_beira_rasa_e_o_nicho_na_rocha():
+    """Água que corre, a margem em que se molha o pé e o degrau natural não são armadilha; a fresta funda na pedra é."""
+    PEDRA = S("minecraft:stone")
+    laje = {(x, y, z): PEDRA for x in range(1, 8) for z in range(1, 8) for y in (1, 2, 3, 4)}
+    fresta = {p: s for p, s in laje.items() if not (p[0] == 4 and p[2] == 4 and p[1] > 1)}
+    escada = {(1, 1, 0): PEDRA, (2, 1, 0): PEDRA, (2, 2, 0): PEDRA, (3, 1, 0): PEDRA, (3, 2, 0): PEDRA, (3, 3, 0): PEDRA}
+    assert len(julga([("morro", fresta | escada)], "vao")) == 1
+    rego = {p: s for p, s in laje.items() if not (p[0] == 4 and p[1] == 4)} | {(4, 2, z): AGUA for z in range(1, 8)}
+    rego = {p: s for p, s in rego.items() if not (p[0] == 4 and p[1] == 3)}
+    assert not julga([("morro", rego | escada)], "vao")
+    nicho = {p: s for p, s in laje.items() if not (p[0] == 4 and p[2] == 4 and p[1] > 2) and not (p[0] == 5 and p[2] == 4 and p[1] > 3)}
+    assert not julga([("morro", nicho | escada)], "vao")
+
+
 def test_aceite_pede_lei_que_existe_e_motivo(monkeypatch):
     from types import SimpleNamespace as N
     monkeypatch.setattr("mesa.cenas.biblioteca", lambda: {})

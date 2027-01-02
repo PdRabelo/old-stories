@@ -83,13 +83,16 @@ public final class HandEdits {
         if (event.getEntity() instanceof Player) block(event.getLevel(), event.getPos());
     }
 
-    /** Balde, enxada, quadro, porta, baú, alavanca: o clique de quem pode construir ali e está no criativo. */
+    /**
+     * Balde, enxada, quadro, baú: o clique de quem pode construir ali e está no criativo. De mão vazia não conta: abrir a porta
+     * para passear não é obra, e cada uma travava a ferramenta com "edição não recolhida".
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onUse(PlayerInteractEvent.RightClickBlock event) {
-        if (!builder(event.getEntity(), event.getPos()) || event.getUseItem() == TriState.FALSE) return;
+        if (!builder(event.getEntity(), event.getPos()) || event.getUseItem() == TriState.FALSE || event.getItemStack().isEmpty()) return;
         block(event.getLevel(), event.getPos());
         Direction face = event.getFace();
-        if (face != null && !event.getItemStack().isEmpty()) block(event.getLevel(), event.getPos().relative(face));
+        if (face != null) block(event.getLevel(), event.getPos().relative(face));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

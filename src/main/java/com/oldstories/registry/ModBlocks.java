@@ -24,6 +24,7 @@ import com.oldstories.block.PieceMotion;
 import com.oldstories.block.ClimberBlock;
 import com.oldstories.block.ConnectedBlock;
 import com.oldstories.block.RowDisplayBlock;
+import com.oldstories.block.EmitterShapeBlock;
 import com.oldstories.block.ForgeHearthBlock;
 import com.oldstories.block.CounterBlock;
 import com.oldstories.block.HarvestNodeBlock;
@@ -46,6 +47,7 @@ import com.oldstories.block.SwayShapeBlock;
 import com.oldstories.block.VeinRockBlock;
 import com.oldstories.block.VerticalSlabBlock;
 import com.oldstories.block.WaterPillarBlock;
+import com.oldstories.block.WaterShapeBlock;
 import com.oldstories.harvest.NodeShapes;
 
 import net.minecraft.resources.ResourceLocation;
@@ -325,6 +327,12 @@ public final class ModBlocks {
                     Sag sag = definition.has("sag") ? Sag.read(definition.getAsJsonObject("sag")) : null;   // o varal
                     yield BLOCKS.register(id,
                             () -> new SwayShapeBlock(frozen, shapes, collision, faces, looks, sway, sag));
+                }
+                if (definition.has("particles")) {                   // solta fumaça, bruma, vaga-lume
+                    yield BLOCKS.register(id, () -> new EmitterShapeBlock(frozen, shapes, collision, faces, looks, definition));
+                }
+                if (definition.has("waterlog") && definition.get("waterlog").getAsBoolean()) {      // vive no fundo do rio
+                    yield BLOCKS.register(id, () -> new WaterShapeBlock(frozen, shapes, collision, faces, looks));
                 }
                 if (definition.has("looks")) {                       // vários desenhos à escolha
                     yield BLOCKS.register(id, () -> new LookShapeBlock(frozen, shapes, collision, faces, looks));

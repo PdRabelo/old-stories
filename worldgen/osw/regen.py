@@ -105,6 +105,8 @@ def regen(save_dir: Path, everything: bool = False, descartar: bool = False) -> 
         if not dirty_file.exists():
             return []
         names = set(json.loads(dirty_file.read_text(encoding="utf-8")))
+        if descartar:                   # jogar fora a edição à mão é pôr o pacote de volta, mesmo onde ele não mudou
+            names |= {regiao_do_chunk(*c) for c in chunks_editados(save_dir)}
     if not descartar:
         conferir(save_dir, names)
     alvos = [f for sub in SUBDIRS if (save_dir / sub).is_dir() for f in sorted((save_dir / sub).glob("r.*.*.mca"))

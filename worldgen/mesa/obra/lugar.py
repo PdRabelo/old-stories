@@ -294,6 +294,8 @@ class Sitio:
         self.tz, self.tx = c.y.shape
         self.vizinhos = list(vizinhos)                   # [(id, (x, z) na vitrine, rot)] das outras obras do lote
         self.terreno0: dict = {}
+        self.lido = [self.pos[0], self.pos[1], self.pos[0], self.pos[1]]     # a caixa da vitrine que a obra olhou (obra/guardada.py)
+        self.mata = -1                                   # até que raio ela perguntou pelas árvores
         self.y0 = 0
         self.y0 = int(y0) if y0 is not None else int(self.chao_mundo(0, 0) or 63) + 1
 
@@ -301,7 +303,17 @@ class Sitio:
     def vit(self, x, z) -> tuple[int, int]:
         """(x, z) da obra -> coluna da vitrine."""
         rx, rz = girar(int(x), int(z), self.rot)
-        return self.pos[0] + rx, self.pos[1] + rz
+        vx, vz = self.pos[0] + rx, self.pos[1] + rz
+        c = self.lido
+        if vx < c[0]:
+            c[0] = vx
+        elif vx > c[2]:
+            c[2] = vx
+        if vz < c[1]:
+            c[1] = vz
+        elif vz > c[3]:
+            c[3] = vz
+        return vx, vz
 
     def _ok(self, vx, vz) -> bool:
         return 0 <= vx < self.tx and 0 <= vz < self.tz
@@ -391,6 +403,7 @@ class Sitio:
         """As árvores do lugar até `raio` blocos da origem, em coordenadas da obra (a obra decide se fica perto
         delas; no `construir`, árvore não nasce a 3 blocos da pegada)."""
         out = []
+        self.mata = max(self.mata, raio)
         if self.arv is None:
             return out
         inv = (360 - self.rot) % 360
@@ -486,6 +499,7 @@ class ObraDeLote:
     blocos: dict = field(default_factory=dict)      # (x, y, z) vitrine, y do mundo -> State (ar incluído)
     inspecao: list = field(default_factory=list)
     piso: int | None = None                         # o y do mundo do piso que a obra escolheu
+    postos: list = field(default_factory=list)      # onde os moradores ficam, em coordenada da obra (mesa/postos.py)
 
 
 def rodar_de_lote(ol: ObraDeLote, c, arv=None, inspecionar: bool = False):
@@ -502,7 +516,7 @@ def rodar_de_lote(ol: ObraDeLote, c, arv=None, inspecionar: bool = False):
         return s
     CONTEXTO = ctx
     try:
-        o, _ = construir(ol.arquivo)
+        o, acabada = construir(ol.arquivo)
     finally:
         CONTEXTO = antes
     s = getattr(o, "lugar", None) or sitios.get(o.id)
@@ -519,6 +533,9 @@ def rodar_de_lote(ol: ObraDeLote, c, arv=None, inspecionar: bool = False):
         ol.blocos[(vx, y + s.y0, vz)] = girar_estado(st, s.rot)
         if st.name != AR:
             ol.pegada.add((vx, vz))
+    from ..postos import postos_locais
+    ol.postos = postos_locais(o, acabada)
+    o.lugar = s
     if inspecionar:
         ol.inspecao = avisos_de(o, ol.arquivo)
     return o

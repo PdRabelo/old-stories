@@ -252,10 +252,36 @@ class Montador:
         self._moldes: dict = {}
         self._luzes: list = []
         self.opaco = {p for p, s in self.blocos.items() if self._info_de(s)["opaco"]}
+        dentro = self._enterrados()
         for p, s in self.blocos.items():
-            self._bloco(p, s)
+            if p not in dentro:
+                self._bloco(p, s)
         self._sombrear(com_luz)
         return self.malha
+
+    def _enterrados(self) -> set:
+        """Os cubos cheios com cubo cheio nos seis lados: não têm face à vista, e num morro são quase tudo."""
+        if not self.opaco:
+            return set()
+        ps = np.array(list(self.opaco), int)
+        lo = ps.min(axis=0) - 1
+        g = np.zeros(tuple(ps.max(axis=0) - lo + 2), bool)
+        x, y, z = (ps - lo).T
+        g[x, y, z] = True
+        d = g[x + 1, y, z] & g[x - 1, y, z] & g[x, y + 1, z] & g[x, y - 1, z] & g[x, y, z + 1] & g[x, y, z - 1]
+        fora = set(map(tuple, ps[d].tolist()))
+        agua = [p for p, s in self.blocos.items() if s.name == "minecraft:water"]            # e a água no meio da água, com água em cima
+        if agua:
+            ps = np.array(agua, int)
+            lo = np.minimum(lo, ps.min(axis=0) - 1)
+            a = np.zeros(tuple(np.maximum(ps.max(axis=0), np.array(list(self.opaco), int).max(axis=0)) - lo + 2), bool)
+            x, y, z = (ps - lo).T
+            a[x, y, z] = True
+            cima = a[x, y + 1, z]
+            a[tuple((np.array(list(self.opaco), int) - lo).T)] = True
+            d = cima & a[x + 1, y, z] & a[x - 1, y, z] & a[x, y - 1, z] & a[x, y, z + 1] & a[x, y, z - 1]
+            fora |= set(map(tuple, ps[d].tolist()))
+        return fora
 
     # ---------------------------------------------------- classificação
     def _info_de(self, s):

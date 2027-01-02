@@ -3,9 +3,7 @@ package com.oldstories.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -18,7 +16,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -86,21 +83,6 @@ public class PadBlock extends Block implements Connecting {
     public boolean collisionExtendsVertically(BlockState state, BlockGetter level, BlockPos pos, Entity entity) {
         // O passo vanilla procura 0,2 bloco abaixo do pé. Preserve a folha fina como apoio nessa consulta.
         return true;
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
-            BlockHitResult hit) {
-        if (!player.isCreative() || !player.getMainHandItem().isEmpty()) {
-            return InteractionResult.PASS;
-        }
-        if (!level.isClientSide()) {
-            Vein[] all = Vein.values();
-            int step = player.isSecondaryUseActive() ? all.length - 1 : 1;
-            level.setBlock(pos, state.setValue(VEIN, all[(state.getValue(VEIN).ordinal() + step) % all.length]),
-                    Block.UPDATE_CLIENTS);
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
     @Override

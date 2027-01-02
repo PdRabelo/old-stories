@@ -1369,6 +1369,366 @@
       ]
     },
     {
+      "id": "chimney_pot",
+      "kind": "shape",
+      "sound": "stone",
+      "collision": true,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              0,
+              0,
+              1,
+              15,
+              16,
+              15
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              0,
+              0,
+              0,
+              15,
+              12,
+              15
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              0,
+              0,
+              1,
+              16,
+              15,
+              14
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              0,
+              0,
+              1,
+              16,
+              12,
+              15
+            ]
+          ]
+        ],
+        "floor_4": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 5,
+      "state_default": {
+        "look": 0
+      },
+      "particles": [
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.11,
+          "looks": [
+            0
+          ],
+          "far": true,
+          "from": [
+            10.0,
+            16.0,
+            7.0
+          ],
+          "to": [
+            12.0,
+            17.0,
+            9.0
+          ],
+          "speed": [
+            0.0,
+            0.06,
+            0.0
+          ],
+          "spread": [
+            0.002,
+            0.005,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.08,
+          "looks": [
+            1
+          ],
+          "far": true,
+          "from": [
+            4.5,
+            10.5,
+            7.5
+          ],
+          "to": [
+            6.5,
+            11.5,
+            9.5
+          ],
+          "speed": [
+            0.0,
+            0.06,
+            0.0
+          ],
+          "spread": [
+            0.002,
+            0.005,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.035,
+          "looks": [
+            1
+          ],
+          "far": true,
+          "from": [
+            11.5,
+            7.5,
+            6.5
+          ],
+          "to": [
+            12.5,
+            8.5,
+            7.5
+          ],
+          "speed": [
+            0.0,
+            0.06,
+            0.0
+          ],
+          "spread": [
+            0.002,
+            0.005,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.05,
+          "looks": [
+            2
+          ],
+          "far": true,
+          "from": [
+            7.0,
+            9.5,
+            4.0
+          ],
+          "to": [
+            9.0,
+            10.5,
+            6.0
+          ],
+          "speed": [
+            0.0,
+            0.06,
+            0.0
+          ],
+          "spread": [
+            0.002,
+            0.005,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.05,
+          "looks": [
+            2
+          ],
+          "far": true,
+          "from": [
+            7.0,
+            9.5,
+            10.0
+          ],
+          "to": [
+            9.0,
+            10.5,
+            12.0
+          ],
+          "speed": [
+            0.0,
+            0.06,
+            0.0
+          ],
+          "spread": [
+            0.002,
+            0.005,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.03,
+          "looks": [
+            3
+          ],
+          "far": true,
+          "from": [
+            2.5,
+            3.5,
+            7.5
+          ],
+          "to": [
+            3.5,
+            4.5,
+            8.5
+          ],
+          "speed": [
+            -0.006,
+            0.06,
+            0.0
+          ],
+          "spread": [
+            0.002,
+            0.005,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.03,
+          "looks": [
+            3
+          ],
+          "far": true,
+          "from": [
+            12.5,
+            3.5,
+            7.5
+          ],
+          "to": [
+            13.5,
+            4.5,
+            8.5
+          ],
+          "speed": [
+            0.006,
+            0.06,
+            0.0
+          ],
+          "spread": [
+            0.002,
+            0.005,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.02,
+          "looks": [
+            3
+          ],
+          "far": true,
+          "from": [
+            7.5,
+            3.5,
+            2.5
+          ],
+          "to": [
+            8.5,
+            4.5,
+            3.5
+          ],
+          "speed": [
+            0.0,
+            0.06,
+            -0.006
+          ],
+          "spread": [
+            0.002,
+            0.005,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.02,
+          "looks": [
+            3
+          ],
+          "far": true,
+          "from": [
+            7.5,
+            3.5,
+            12.5
+          ],
+          "to": [
+            8.5,
+            4.5,
+            13.5
+          ],
+          "speed": [
+            0.0,
+            0.06,
+            0.006
+          ],
+          "spread": [
+            0.002,
+            0.005,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.11,
+          "looks": [
+            4
+          ],
+          "far": true,
+          "from": [
+            5.5,
+            9.0,
+            5.5
+          ],
+          "to": [
+            10.5,
+            10.0,
+            10.5
+          ],
+          "speed": [
+            0.0,
+            0.06,
+            0.0
+          ],
+          "spread": [
+            0.002,
+            0.005,
+            0.002
+          ]
+        }
+      ]
+    },
+    {
       "id": "clear_glass",
       "kind": "ctm",
       "sound": "glass",
@@ -1702,6 +2062,181 @@
       "looks": 4,
       "state_default": {
         "look": 0
+      }
+    },
+    {
+      "id": "fall_mist",
+      "kind": "shape",
+      "sound": "wool",
+      "collision": false,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              2,
+              0,
+              1,
+              15,
+              3,
+              14
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              2,
+              0,
+              2,
+              15,
+              7,
+              15
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              1,
+              0,
+              2,
+              15,
+              7,
+              13
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 3,
+      "state_default": {
+        "look": 0
+      },
+      "on_water": true,
+      "particles": [
+        {
+          "type": "minecraft:cloud",
+          "chance": 0.08,
+          "speed": [
+            0,
+            0.025,
+            0
+          ],
+          "spread": [
+            0.02,
+            0.01,
+            0.02
+          ],
+          "far": true,
+          "looks": [
+            0,
+            1
+          ],
+          "from": [
+            1,
+            0,
+            1
+          ],
+          "to": [
+            15,
+            5,
+            15
+          ]
+        },
+        {
+          "type": "minecraft:splash",
+          "chance": 0.5,
+          "speed": [
+            0,
+            0,
+            0
+          ],
+          "spread": [
+            0.09,
+            0,
+            0.09
+          ],
+          "looks": [
+            0,
+            1
+          ],
+          "from": [
+            3,
+            0,
+            3
+          ],
+          "to": [
+            13,
+            1,
+            13
+          ]
+        },
+        {
+          "type": "minecraft:splash",
+          "chance": 0.12,
+          "speed": [
+            0,
+            0,
+            0
+          ],
+          "spread": [
+            0.06,
+            0,
+            0.06
+          ],
+          "looks": [
+            2
+          ],
+          "from": [
+            2,
+            0,
+            2
+          ],
+          "to": [
+            14,
+            1,
+            14
+          ]
+        },
+        {
+          "type": "minecraft:cloud",
+          "chance": 0.02,
+          "speed": [
+            0,
+            0.02,
+            0
+          ],
+          "spread": [
+            0.015,
+            0.005,
+            0.015
+          ],
+          "far": true,
+          "looks": [
+            2
+          ],
+          "from": [
+            2,
+            2,
+            2
+          ],
+          "to": [
+            14,
+            8,
+            14
+          ]
+        }
+      ],
+      "sound_loop": {
+        "id": "minecraft:block.water.ambient",
+        "volume": 0.5,
+        "pitch": 0.7,
+        "every": 60
       }
     },
     {
@@ -3138,6 +3673,146 @@
         "floor"
       ],
       "looks": 3,
+      "state_default": {
+        "look": 0
+      }
+    },
+    {
+      "id": "glow_snail",
+      "kind": "shape",
+      "sound": "slime",
+      "light": 7,
+      "collision": false,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              0,
+              0,
+              5,
+              16,
+              10,
+              11
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              0,
+              0,
+              2,
+              16,
+              8,
+              13
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              0,
+              0,
+              6,
+              16,
+              12,
+              13
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              0,
+              0,
+              5,
+              16,
+              7,
+              11
+            ]
+          ]
+        ],
+        "floor_4": [
+          [
+            [
+              1,
+              0,
+              5,
+              13,
+              7,
+              13
+            ]
+          ]
+        ],
+        "wall_0": [
+          [
+            [
+              4,
+              0,
+              11,
+              15,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_1": [
+          [
+            [
+              2,
+              0,
+              11,
+              15,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_2": [
+          [
+            [
+              4,
+              0,
+              12,
+              12,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_3": [
+          [
+            [
+              4,
+              0,
+              12,
+              12,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_4": [
+          [
+            [
+              5,
+              0,
+              12,
+              12,
+              12,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor",
+        "wall"
+      ],
+      "looks": 5,
       "state_default": {
         "look": 0
       }
@@ -7645,6 +8320,189 @@
       }
     },
     {
+      "id": "reed_lantern",
+      "kind": "shape",
+      "sound": "grass",
+      "light": 12,
+      "collision": true,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              3,
+              0,
+              3,
+              13,
+              16,
+              13
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              2,
+              0,
+              2,
+              14,
+              16,
+              14
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              0,
+              0,
+              3,
+              16,
+              14,
+              13
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              0,
+              0,
+              3,
+              16,
+              10,
+              14
+            ]
+          ]
+        ],
+        "ceiling_0": [
+          [
+            [
+              3,
+              0,
+              3,
+              13,
+              16,
+              13
+            ]
+          ]
+        ],
+        "ceiling_1": [
+          [
+            [
+              2,
+              0,
+              2,
+              14,
+              16,
+              14
+            ]
+          ]
+        ],
+        "ceiling_2": [
+          [
+            [
+              0,
+              0,
+              3,
+              16,
+              16,
+              13
+            ]
+          ]
+        ],
+        "ceiling_3": [
+          [
+            [
+              0,
+              2,
+              4,
+              15,
+              16,
+              12
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor",
+        "ceiling"
+      ],
+      "looks": 4,
+      "state_default": {
+        "look": 0
+      }
+    },
+    {
+      "id": "river_cairn",
+      "kind": "shape",
+      "sound": "stone",
+      "light": 10,
+      "collision": true,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              3,
+              0,
+              3,
+              13,
+              8,
+              13
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              3,
+              0,
+              3,
+              13,
+              8,
+              13
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              3,
+              0,
+              3,
+              13,
+              8,
+              13
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              3,
+              0,
+              3,
+              13,
+              8,
+              13
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 4,
+      "state_default": {
+        "look": 0
+      }
+    },
+    {
       "id": "river_canoe",
       "kind": "shape",
       "sound": "wood",
@@ -7721,6 +8579,18 @@
               16
             ]
           ]
+        ],
+        "floor_6": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
         ]
       },
       "weights": [
@@ -7729,7 +8599,190 @@
       "faces": [
         "floor"
       ],
-      "looks": 6,
+      "looks": 7,
+      "state_default": {
+        "look": 0
+      },
+      "on_water": true
+    },
+    {
+      "id": "river_clam",
+      "kind": "shape",
+      "sound": "stone",
+      "light": 4,
+      "collision": false,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              1,
+              0,
+              4,
+              15,
+              11,
+              16
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              0,
+              0,
+              3,
+              16,
+              10,
+              15
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              0,
+              0,
+              4,
+              16,
+              12,
+              16
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              1,
+              0,
+              1,
+              15,
+              7,
+              13
+            ]
+          ]
+        ],
+        "floor_4": [
+          [
+            [
+              0,
+              0,
+              1,
+              16,
+              9,
+              15
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 5,
+      "state_default": {
+        "look": 0
+      },
+      "waterlog": true
+    },
+    {
+      "id": "river_foam",
+      "kind": "shape",
+      "sound": "wool",
+      "collision": false,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ],
+        "floor_4": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ],
+        "floor_5": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ],
+        "floor_6": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              3,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 7,
       "state_default": {
         "look": 0
       },
@@ -8291,6 +9344,97 @@
       }
     },
     {
+      "id": "river_sponge",
+      "kind": "shape",
+      "sound": "grass",
+      "collision": false,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              0,
+              0,
+              1,
+              16,
+              16,
+              12
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              0,
+              0,
+              4,
+              16,
+              16,
+              12
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              12,
+              16
+            ]
+          ]
+        ],
+        "floor_4": [
+          [
+            [
+              2,
+              0,
+              2,
+              14,
+              16,
+              14
+            ]
+          ]
+        ],
+        "floor_5": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 6,
+      "state_default": {
+        "look": 0
+      },
+      "waterlog": true
+    },
+    {
       "id": "rope_coil",
       "kind": "shape",
       "sound": "wool",
@@ -8770,6 +9914,189 @@
       }
     },
     {
+      "id": "shell_lamp",
+      "kind": "shape",
+      "sound": "stone",
+      "light": 11,
+      "collision": false,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              3,
+              0,
+              4,
+              13,
+              13,
+              12
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              2,
+              0,
+              1,
+              16,
+              9,
+              14
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              1,
+              0,
+              3,
+              16,
+              13,
+              14
+            ]
+          ]
+        ],
+        "wall_0": [
+          [
+            [
+              1,
+              2,
+              9,
+              15,
+              15,
+              16
+            ]
+          ]
+        ],
+        "wall_1": [
+          [
+            [
+              1,
+              2,
+              9,
+              15,
+              15,
+              16
+            ]
+          ]
+        ],
+        "wall_2": [
+          [
+            [
+              1,
+              2,
+              9,
+              15,
+              15,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor",
+        "wall"
+      ],
+      "looks": 3,
+      "state_default": {
+        "look": 0
+      }
+    },
+    {
+      "id": "slung_net",
+      "kind": "shape",
+      "sound": "wool",
+      "collision": true,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              0,
+              9,
+              0,
+              16,
+              11,
+              16
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              0,
+              8,
+              0,
+              16,
+              10,
+              16
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              0,
+              5,
+              0,
+              16,
+              7,
+              16
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              0,
+              5,
+              0,
+              16,
+              7,
+              16
+            ]
+          ]
+        ],
+        "floor_4": [
+          [
+            [
+              0,
+              8,
+              0,
+              16,
+              10,
+              16
+            ]
+          ]
+        ],
+        "floor_5": [
+          [
+            [
+              0,
+              5,
+              0,
+              16,
+              7,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 6,
+      "state_default": {
+        "look": 0
+      },
+      "on_water": true
+    },
+    {
       "id": "smith_sign",
       "kind": "shape",
       "sound": "wood",
@@ -8836,6 +10163,348 @@
       ]
     },
     {
+      "id": "smoke_vent",
+      "kind": "shape",
+      "sound": "wood",
+      "light": 4,
+      "collision": true,
+      "shapes": {
+        "wall_0": [
+          [
+            [
+              0,
+              1,
+              12,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_1": [
+          [
+            [
+              0,
+              2,
+              12,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_2": [
+          [
+            [
+              0,
+              1,
+              11,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_3": [
+          [
+            [
+              0,
+              0,
+              12,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "floor_0": [
+          [
+            [
+              0,
+              0,
+              1,
+              15,
+              10,
+              14
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              1,
+              0,
+              3,
+              15,
+              9,
+              13
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              1,
+              0,
+              2,
+              15,
+              9,
+              15
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              8,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "wall",
+        "floor"
+      ],
+      "looks": 4,
+      "state_default": {
+        "look": 0
+      },
+      "particles": [
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.07,
+          "looks": [
+            0
+          ],
+          "far": true,
+          "from": [
+            6.0,
+            8.5,
+            9.0
+          ],
+          "to": [
+            10.0,
+            10.0,
+            11.0
+          ],
+          "speed": [
+            0.0,
+            0.035,
+            -0.012
+          ],
+          "spread": [
+            0.003,
+            0.004,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.065,
+          "looks": [
+            1
+          ],
+          "far": true,
+          "from": [
+            6.0,
+            8.5,
+            9.0
+          ],
+          "to": [
+            10.0,
+            10.0,
+            11.0
+          ],
+          "speed": [
+            0.0,
+            0.035,
+            -0.012
+          ],
+          "spread": [
+            0.003,
+            0.004,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.06,
+          "looks": [
+            2
+          ],
+          "far": true,
+          "from": [
+            6.0,
+            5.5,
+            8.5
+          ],
+          "to": [
+            10.0,
+            7.0,
+            10.5
+          ],
+          "speed": [
+            0.0,
+            0.035,
+            -0.012
+          ],
+          "spread": [
+            0.003,
+            0.004,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:campfire_cosy_smoke",
+          "chance": 0.08,
+          "looks": [
+            3
+          ],
+          "far": true,
+          "from": [
+            6.0,
+            7.0,
+            9.5
+          ],
+          "to": [
+            10.0,
+            8.5,
+            11.5
+          ],
+          "speed": [
+            0.0,
+            0.035,
+            -0.012
+          ],
+          "spread": [
+            0.003,
+            0.004,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:smoke",
+          "chance": 0.008,
+          "looks": [
+            0
+          ],
+          "far": false,
+          "from": [
+            6.0,
+            7.0,
+            9.5
+          ],
+          "to": [
+            10.0,
+            8.5,
+            11.5
+          ],
+          "speed": [
+            0.0,
+            0.01,
+            -0.012
+          ],
+          "spread": [
+            0.003,
+            0.004,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:smoke",
+          "chance": 0.008,
+          "looks": [
+            1
+          ],
+          "far": false,
+          "from": [
+            6.0,
+            7.0,
+            9.5
+          ],
+          "to": [
+            10.0,
+            8.5,
+            11.5
+          ],
+          "speed": [
+            0.0,
+            0.01,
+            -0.012
+          ],
+          "spread": [
+            0.003,
+            0.004,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:smoke",
+          "chance": 0.008,
+          "looks": [
+            2
+          ],
+          "far": false,
+          "from": [
+            6.0,
+            5.0,
+            8.5
+          ],
+          "to": [
+            10.0,
+            6.5,
+            10.5
+          ],
+          "speed": [
+            0.0,
+            0.01,
+            -0.012
+          ],
+          "spread": [
+            0.003,
+            0.004,
+            0.002
+          ]
+        },
+        {
+          "type": "minecraft:smoke",
+          "chance": 0.008,
+          "looks": [
+            3
+          ],
+          "far": false,
+          "from": [
+            6.0,
+            7.0,
+            9.5
+          ],
+          "to": [
+            10.0,
+            8.5,
+            11.5
+          ],
+          "speed": [
+            0.0,
+            0.01,
+            -0.012
+          ],
+          "spread": [
+            0.003,
+            0.004,
+            0.002
+          ]
+        }
+      ]
+    },
+    {
       "id": "stained_glass",
       "kind": "ctm",
       "sound": "glass",
@@ -8845,6 +10514,121 @@
       "id": "stained_rock",
       "kind": "cube_all",
       "sound": "stone"
+    },
+    {
+      "id": "sunken_finds",
+      "kind": "shape",
+      "sound": "wood",
+      "collision": true,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              1,
+              0,
+              2,
+              15,
+              8,
+              14
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              2,
+              0,
+              3,
+              14,
+              7,
+              13
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              1,
+              0,
+              5,
+              15,
+              8,
+              11
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              3,
+              0,
+              3,
+              13,
+              9,
+              13
+            ]
+          ]
+        ],
+        "floor_4": [
+          [
+            [
+              3,
+              0,
+              3,
+              13,
+              9,
+              13
+            ]
+          ]
+        ],
+        "floor_5": [
+          [
+            [
+              2,
+              0,
+              3,
+              14,
+              5,
+              13
+            ]
+          ]
+        ],
+        "floor_6": [
+          [
+            [
+              5,
+              0,
+              5,
+              11,
+              8,
+              11
+            ]
+          ]
+        ],
+        "floor_7": [
+          [
+            [
+              2,
+              0,
+              3,
+              14,
+              7,
+              13
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 8,
+      "state_default": {
+        "look": 0
+      },
+      "waterlog": true
     },
     {
       "id": "tanner_sign",
@@ -10907,6 +12691,120 @@
       ]
     },
     {
+      "id": "waterfall_veil",
+      "kind": "shape",
+      "sound": "wool",
+      "collision": false,
+      "shapes": {
+        "wall_0": [
+          [
+            [
+              0,
+              0,
+              13,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_1": [
+          [
+            [
+              0,
+              0,
+              13,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_2": [
+          [
+            [
+              0,
+              0,
+              13,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_3": [
+          [
+            [
+              0,
+              0,
+              13,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_4": [
+          [
+            [
+              0,
+              0,
+              13,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_5": [
+          [
+            [
+              0,
+              0,
+              14,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_6": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "wall_7": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "wall"
+      ],
+      "looks": 8,
+      "state_default": {
+        "look": 0
+      }
+    },
+    {
       "id": "weapon_rack",
       "kind": "connected",
       "sound": "wood",
@@ -11528,6 +13426,11 @@
       "state_default": {
         "look": 0
       }
+    },
+    {
+      "id": "wild_comb",
+      "kind": "cube_all",
+      "sound": "wool"
     },
     {
       "id": "willow_curtain",

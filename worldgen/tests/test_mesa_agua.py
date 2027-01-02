@@ -40,6 +40,15 @@ def test_molhar_enche_o_que_esta_na_agua_e_nao_afunda_o_barco():
     assert [b[k].get("waterlogged") for k in ((0, 0, 0), (5, 1, 0), (10, 0, 0), (20, 0, 0))] == ["true", "false", "false", "false"]
 
 
+def test_molhar_nao_deixa_grama_no_fundo_do_rio():
+    b = {(x, -2, 0): S("minecraft:grass_block", snowy=False) for x in range(30)} | {(50, 0, 0): S("minecraft:grass_block", snowy=False), (1, -1, 0): S("minecraft:kelp", age=25),
+                                                                                       (2, -1, 0): AR, (3, -1, 0): TABUA}
+    encaixe.molhar(b, lambda p: p[1] <= 0)
+    seca = {k for k, s in b.items() if s.name == "minecraft:grass_block"}
+    assert seca == {(50, 0, 0), (2, -2, 0), (3, -2, 0)}                     # a que tem ar por cima, a do porão e a do pé da tábua ficam
+    assert len({s.name for (x, y, z), s in b.items() if y == -2 and (x, y, z) not in seca}) == 3
+
+
 def test_rejunte_fecha_a_vala_ate_o_mais_baixo_dos_dois():
     o = Obra("vala")
     encaixe.terreno_de_teste(o, lambda x, z: 4 if x <= -2 else 0, -8, 8, -6, 6)      # barranco até x=-2, parede em x=1, vala em -1..0

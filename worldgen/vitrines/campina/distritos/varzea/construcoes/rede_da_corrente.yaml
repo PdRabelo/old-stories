@@ -1,0 +1,11 @@
+id: rede_da_corrente
+lugar: lugar:vau
+funcao: a rede da curandeira onde o rio entrega quem ele traz; é aqui que se acorda
+gerador: arquivo
+estado: ficha
+assinatura: 'um curral de estacas aberto para a corrente, com uma rede esticada no fundo dele e, na frente, uma corda alta com o que os outros deixaram'
+singular: 'no cordão há um nó vazio no meio dos pertences: é o lugar do que é de quem acordou agora'
+ligacoes: []
+posicao: {x: 960, z: 1953}
+rotacao: 0
+solitaria: true        # ninguém mora: a curandeira passa de manhã

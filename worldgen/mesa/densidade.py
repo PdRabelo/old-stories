@@ -14,7 +14,7 @@ que fica abaixo de VAZIO da régua por mais de dois passos vira trecho, e o trec
 clareira que prepara a vista) se escreve na ficha: `respiro: [[x, z, raio, "motivo"]]`.
 
 De passagem ele confere se o caminho é caminho: água que não se salta (mais de PULO blocos sem nada em que pisar) aparece como NADO, e o cubo de barro em pé
-no meio da trilha, sem o meio degrau, como TROPEÇO. O trecho que é a nado de propósito leva `nado: true` na linha do percurso.
+no meio da trilha, sem o meio degrau, como TROPEÇO. No fim vem a natureza do lugar (`natural.py`): fundo, quedas, mata, noite e repetição. O trecho que é a nado de propósito leva `nado: true` na linha do percurso.
 """
 
 from __future__ import annotations
@@ -243,5 +243,7 @@ def rodar(v, a) -> int:
     m = guardado.carregar_ou_montar(v)[:3]
     r = medir(v, a.id, m)
     imprimir(r, a.trechos)
+    from . import natural
+    natural.imprimir(natural.medir(v, m, r["caixa"], {k: [q[0] for q in ps] for k, ps in r["linhas"].items()}))
     print(desenhar(v, m, r, SAIDA / v.id / a.id / "densidade.png"))
     return 0

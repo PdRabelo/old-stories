@@ -1,8 +1,8 @@
 """A escada do mel: o favo pendura debaixo da pedra, e alguém achou um jeito de chegar lá.
 
 Ficha: as abelhas bravas fazem casa na barriga do paredão, onde a chuva não pega. Ivarn amarrou um mastro na rocha e sobe com a faca entre os dentes: o mel vai
-para a pomada da avó e para o licor da taverna. Embaixo fica o fogo de capim, que só se acende para subir. Ele tira um favo por vez e deixa os outros: a marca
-clara na pedra é do último.
+para a pomada da avó e para o licor da taverna. Embaixo fica o fogo de capim, que só se acende para subir. Ele abriu uma fenda do lado do
+sol e só tira dali: o resto do ninho é das abelhas.
 
 Coordenadas: x leste (para o remanso), z sul, y=0 o nível do remanso (62). A trilha passa em x 9..13, olhando para cima.
 """
@@ -54,30 +54,38 @@ def construir() -> Obra:
         for x in range(-7, 9):
             y = max((y for y in range(SOB, SOB + 11) if (x, y, z) in o.rochedo), default=None)
             if y is not None and y > o.g(x, z):
-                o.por(x, y, z, S("grass_block", snowy=False) if o.ruido("relva", x, z, 2.2) > 0.7 else S("moss_block"))
+                o.por(x, y, z, S("grass_block", snowy=False) if o.ruido("relva", x, z, 2.2) > 0.7 and all((x + i, y, z + j) in o.rochedo for i, j in nt.LADOS) else S("moss_block"))
                 if o.acaso("mato", x, z) < 0.4:
                     o.por(x, y + 1, z, S("short_grass") if o.acaso("qual", x, z) < 0.6 else S("fern") if o.acaso("qual", x, z) < 0.8 else S("oxeye_daisy"))
 
-    # os favos: lâminas em pé, lado a lado e com vão entre elas, que saem da barriga para fora e acabam em curva. É assim que a abelha brava faz; acompanhando a pedra, lia como azulejo amarelo
-    def favo(z, fora, desce):
-        """Uma lâmina: nasce na pedra em z, avança `fora` blocos e desce até `desce`, mais funda no meio."""
-        xs = [x for x in range(0, 10) if (t := next((y for y in range(SOB + 4, SOB - 3, -1) if (x, y, z) in o.rochedo and not o.cheio(x, y - 1, z)), None)) is not None]
-        if not xs:
+    # o ninho: uma gota em gomos que pende do beiço da pedra, com vão de ar atrás. Barras, folhas e meias-luas encostadas na parede leram, todas, como textura errada; o que se
+    # reconhece de longe é o volume solto. Só numa fenda e no bico se vê o favo e o mel
+    def gota(x, z, raio, desce, fenda):
+        """Pendura a gota da pedra que estiver por cima de (x, z). `fenda` é o ângulo para onde o favo aparece (None: fechada)."""
+        alto = next((y for y in range(SOB + 7, SOB - 4, -1) if (round(x), y, round(z)) in o.rochedo and not o.cheio(round(x), y - 1, round(z))), None)
+        if alto is None:
             return
-        xs = xs[-fora:]
-        for n, x in enumerate(xs):
-            teto = next(y for y in range(SOB + 4, SOB - 3, -1) if (x, y, z) in o.rochedo and not o.cheio(x, y - 1, z))
-            u = (n + 0.5) / len(xs) * 2 - 1
-            fundo = max(1, round(desce * math.sqrt(1 - 0.85 * u * u) + 0.5 * (o.acaso("favo", x, z) - 0.5)))
-            for k in range(1, fundo + 1):
-                o.por(x, teto - k, z, S("honey_block") if k == fundo and o.acaso("mel", x, z) < 0.5 else
-                      S("bee_nest", facing="east", honey_level=5) if k == 1 and o.acaso("boca", x, z) < 0.3 else S("honeycomb_block"))
-    for z, fora, desce in ((-6, 2, 1.6), (-4, 4, 3.4), (-2, 5, 5.0), (3, 4, 3.8), (5, 3, 2.6), (7, 2, 1.4)):
-        favo(z, fora, desce)
-    for z in (0, 1):                                                                         # a marca do que ele já tirou
-        x = math.floor(frente(SOB, z))
-        if o.cheio(x, SOB, z):
-            o.por(x, SOB, z, S("honeycomb_block"))
+        for k in range(0, desce + 1):
+            t = k / desce
+            r = raio * (0.5 + 0.62 * t if t < 0.55 else 0.84 * math.sqrt(max(0.0, 1 - ((t - 0.55) / 0.46) ** 2)) + 0.05) + (0.3 if k % 3 == 1 else -0.12)          # o gomo
+            cx, cz = x + 0.5 * t, z + 0.35 * math.sin(2.2 * t)                               # torta para o lado do sol
+            for a in range(math.floor(cx - r) - 1, math.ceil(cx + r) + 2):
+                for b in range(math.floor(cz - r) - 1, math.ceil(cz + r) + 2):
+                    d = math.hypot(a - cx, b - cz)
+                    if d > max(r, 0.45) or o.cheio(a, alto - 1 - k, b) and (a, alto - 1 - k, b) in o.rochedo:
+                        continue
+                    lado = abs((math.atan2(b - cz, a - cx) - (fenda or 0) + math.pi) % (2 * math.pi) - math.pi)
+                    aberto = fenda is not None and 0.28 < t < 0.9 and lado < 0.42 + 0.2 * (o.ruido("fenda", b, k, 2.0) - 0.5) and d > r - 1.5
+                    bico = k == desce or k == desce - 1 and d > r - 0.9 and lado < 0.9
+                    o.por(a, alto - 1 - k, b, S("honey_block") if bico or aberto and o.acaso("mel", a, k, b) < 0.18 else S("honeycomb_block") if aberto else S("oldstories:wild_comb"))
+    for y in range(SOB - 2, SOB + 9):                                                        # o beiço: a pedra avança por cima do ninho, e é dele que se pendura
+        for z in range(-4, 5):
+            for x in range(5, 11):
+                if 0 <= y - (SOB + 2 + 0.18 * (x - 5)) <= 2.4 and math.hypot((x - 6) / 4.2, (z + 0.5) / 3.6) < 1 + 0.25 * (o.ruido("beico", x, z, 2.0) - 0.5) and not o.cheio(x, y, z):
+                    o.por(x, y, z, rocha(x, y, z))
+                    o.rochedo.add((x, y, z))
+    gota(7.2, -0.4, 2.7, 9, 0.5)
+    gota(4.0, 5.6, 1.3, 4, None)
 
     # o mastro amarrado na pedra, com os degraus, e o tablado ao lado do favo grande
     MX, MZ, TAB = 7, -8, 12
@@ -93,6 +101,8 @@ def construir() -> Obra:
         else:
             o.por(x, TAB + 1, z, S("spruce_fence", waterlogged=False))
     o.passeio.add((MX + 1, TAB + 1, MZ))
+    for y in range(o.g(MX + 1, -6) + 1, TAB):                                                # o segundo pé: um tablado deste tamanho num pau só não fica em pé
+        o.por(MX + 1, y, -6, papel("tora_redonda_pilar", part="single"), so_vazio=True)
     for x in range(1, MX):                                                                   # as vigas enfiadas na rocha
         for z in (-9, -7):
             if not o.cheio(x, TAB - 1, z) and o.g(x, z) < TAB - 1:

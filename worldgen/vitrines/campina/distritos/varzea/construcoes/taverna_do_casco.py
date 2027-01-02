@@ -181,7 +181,7 @@ def construir() -> Obra:
                 o.ar(x, y, z)
 
     # a boca: a porta dupla, as duas janelas e o vitral do sótão
-    for z, lado in ((0, "right"), (1, "left")):
+    for z, lado in ((0, "left"), (1, "right")):
         for y, h in ((1, "lower"), (2, "upper")):
             o.por(BOCA, y, z, S("dark_oak_door", facing="east", half=h, hinge=lado, open=False, powered=False))
     for z in (-1, 2):
@@ -327,7 +327,7 @@ def construir() -> Obra:
         o.vida("a adega", 0, y, -3, "guardar", "Miravel", "a pilha que chegou na última balsa e ainda está na ordem em que saiu dela", prova=(0, y + 1, -4))
     frente = [(x, z) for x in range(-4, 0) for z in range(-9, -5) if o.g(x, z) >= ADEGA]
     patamar(o, frente, ADEGA, topo=S("cobblestone"), arrimo=pedra, enchimento=S("dirt"))
-    for x, lado in ((-3, "left"), (-2, "right")):
+    for x, lado in ((-3, "right"), (-2, "left")):
         for y, h in ((ADEGA + 1, "lower"), (ADEGA + 2, "upper")):
             o.por(x, y, norte[-2] if x == -2 else norte[-3], S("spruce_door", facing="south", half=h, hinge=lado, open=False, powered=False), comodo=None)
     o.por(-4, ADEGA + 3, norte[-3] - 1, papel("lanterna_parede", face="wall", facing="north"))

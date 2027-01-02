@@ -30,12 +30,16 @@ def meio(x):
 
 
 def casco(o: Obra, cx, cz, T, comprido, planta, fundo="spruce", furo=None):
-    """Um barco cheio de terra: o costado em volta, mais largo em cima, afinando nas duas pontas, e a horta na altura da borda."""
+    """Um barco cheio de terra: o costado em volta, em tábua da borda até o chão, mais largo em cima, afinando nas duas pontas, e a horta na altura da borda.
+    Só a borda de tábua, com a terra à vista embaixo, lia como barranquinho (vistoria de 2027-01-02)."""
     dentro = {(x, z) for x in range(-comprido, comprido + 1) for z in range(-1, 2) if abs(z) <= 1.5 * (1 - (abs(x) / (comprido + 0.6)) ** 2.4)}
     volta = {(x + i, z + j) for x, z in dentro for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))} - dentro
+    tabua = lambda x, y, z: S("dark_oak_planks" if (y + T) % 3 == 0 else "mangrove_planks" if o.acaso("remendo", x + z, y) < 0.10 else f"{fundo}_planks")
     for x, z in sorted(dentro | volta):
         for y in range(o.g(cx + x, cz + z) + 1, T + 1):
-            o.por(cx + x, y, cz + z, S("coarse_dirt"))
+            o.por(cx + x, y, cz + z, S("coarse_dirt") if (x, z) in dentro else tabua(x, y, z))
+        if (x, z) in volta and not o.cheio(cx + x, T, cz + z):
+            o.por(cx + x, T, cz + z, tabua(x, T, z))                                         # a fiada que assenta no terreiro: a beira do terreiro não fica em terra
         o.chao[cx + x, cz + z] = T
     for x, z in sorted(volta):
         para = next(((i, j) for i, j in ((0, 1), (0, -1), (1, 0), (-1, 0)) if (x + i, z + j) in dentro), None)
@@ -130,7 +134,7 @@ def construir() -> Obra:
     nt.abrir(o, [(x, z) for x in range(-11, 2) for z in range(5, 12)], lambda x, z: TA, S("grass_block", snowy=False))
     casco(o, -5, 8, TA, 4, lambda x, z: "carrots" if x < 0 else "wheat" if z < 1 else None)
     TB = sorted(o.g(x, z) for x in range(10, 19) for z in range(6, 11))[22]
-    nt.abrir(o, [(x, z) for x in range(8, 21) for z in range(5, 12)], lambda x, z: TB, S("grass_block", snowy=False))
+    nt.abrir(o, [(x, z) for x in range(8, 21) for z in range(5, 12) if (x, z) != (8, 11)], lambda x, z: TB, S("grass_block", snowy=False))
     casco(o, 14, 8, TB, 4, lambda x, z: "beetroots" if x < -1 else "potatoes" if x > 0 else None, fundo="oak", furo=(2, -2))
     nt.chao(o, [c for c in nt.faixa([(1, 1), (2, 5), (3, 8), (8, 8)], 2.2, o)], [("packed_mud", 3), ("coarse_dirt", 2)], "regador", 2.2)
     # as bengalas: uma por pessoa que foi embora andando, na beira e nunca no meio da estrada

@@ -141,14 +141,16 @@ def flutuantes() -> frozenset:
 
 
 def encadeados() -> frozenset:
-    """A peça que continua no bloco vizinho por desenho: o casco da canoa (boiando ou virada na margem), a corda com barriga (`sag`)."""
-    return _da_forja("on_water") | _da_forja("sag") | {"oldstories:upturned_canoe"}
+    """A peça que continua no bloco vizinho por desenho: o casco da canoa (boiando ou virada na margem), a corda com barriga (`sag`), as nove partes do lótus."""
+    return _da_forja("on_water") | _da_forja("sag") | {"oldstories:upturned_canoe", "oldstories:giant_lotus"}
 
 
+@lru_cache(None)
 def sem_colisao(c: str) -> bool:
     return c in SEM_COLISAO or _tem(c, SEM_COLISAO_PARTES)
 
 
+@lru_cache(None)
 def passavel(c: str) -> bool:
     """Abre ou não tem corpo: o jogador passa."""
     return sem_colisao(c) or c.endswith("_door") or c.endswith("_fence_gate") or c in ESCALAVEL
@@ -157,6 +159,11 @@ def passavel(c: str) -> bool:
 def nao_piso(c: str, s: State | None = None) -> bool:
     if s is not None and c.endswith("_stairs") and s.get("half") == "top":
         return True                                    # escada de cabeça para baixo: balcão, cornija, mísula
+    return _nao_piso(c)
+
+
+@lru_cache(None)
+def _nao_piso(c: str) -> bool:
     return c in NAO_PISO or c in PERIGO or _tem(c, NAO_PISO_PARTES)
 
 
@@ -884,6 +891,9 @@ class Inspetor:
         viz = lambda d: self.b.get((p[0] + D3[d][0], p[1] + D3[d][1], p[2] + D3[d][2]))  # noqa: E731
         if c in ("oldstories:willow_rope", "oldstories:willow_curtain", "oldstories:hanging_root", "oldstories:hanging_moss"):
             return None if cima or curto(viz("up") or State("minecraft:air")) == c else "peça pendurada sem nada em cima"
+        if c == "oldstories:waterfall_veil":                                                     # pende da água que cai, e não de pedra
+            atras = viz(OPOSTO[f])
+            return None if atras is not None and atras.name == "minecraft:water" else "véu de cachoeira sem água atrás"
         if c in PLACAS or c in ("oldstories:wall_lantern", "oldstories:field_herb", "oldstories:hanging_pitcher",
                  "oldstories:river_keepsake", "oldstories:hanging_fish", "oldstories:hanging_herbs", "oldstories:rope_coil", "oldstories:ground_pitcher", "oldstories:shelf_fungus",
                  "oldstories:giant_fiddlehead", "oldstories:healer_herb"):
@@ -952,9 +962,10 @@ class Inspetor:
 
     @staticmethod
     def _assenta(s, t, dy) -> bool:
-        """A canoa tirada da água: cada pedaço do casco segura o do lado, e o fundo assenta num cavalete."""
+        """A canoa tirada da água: cada pedaço do casco segura o do lado, e o fundo assenta num cavalete. O lótus assenta na folha."""
         c = curto(t)
-        return dy == 0 and c == curto(s) and c in encadeados() or dy == 1 and c in flutuantes() and eh_parede_de(curto(s))
+        return dy == 0 and c == curto(s) and c in encadeados() or dy == 1 and c in flutuantes() and eh_parede_de(curto(s)) or \
+            dy == 1 and c == "oldstories:giant_lotus" and curto(s) == "oldstories:giant_lily_pad"
 
     def soltos(self):
         obra = {p: s for p, s in self.na_area.items() if p not in self.terreno}

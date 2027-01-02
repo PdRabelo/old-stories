@@ -14,3 +14,15 @@ itens:
   - {id: cena_campeao, de: [1077, 2014], acima: 2, para: [1069, 65, 2010], hora: dia, visao: 8, por_que: "a brincadeira do campeão"}
   - {id: vau_rua_noite, de: [1072, 1996], acima: 2, para: [1090, 70, 2018], hora: noite, visao: 12, por_que: "as nepentes de lanterna na rua"}
   - {id: vau_canteiro, de: [962, 1999], acima: 2, para: [950, 70, 1994], hora: dia, visao: 8, por_que: "o canteiro de erva da curandeira"}
+  # 2027-01-02: a primeira imagem do servidor e a natureza em volta
+  - {id: vau_acordar, de: [960.5, 1953.8, 63.3], para: [963.5, 69.5, 1934], hora: manha, visao: 12, por_que: "o que se vê ao abrir os olhos na rede"}
+  - {id: vau_acordar_noite, de: [960.5, 1953.8, 63.3], para: [963.5, 69.5, 1934], hora: noite, visao: 12, por_que: "a mesma vista de noite"}
+  - {id: vau_berco, de: [946, 1948, 64.4], para: [982, 83, 1900], hora: tarde, visao: 12, por_que: "a pedra furada, as três quedas e o arco, vistos da água"}
+  - {id: vau_boca, de: [893, 1921, 63.2], para: [887, 69, 1890], hora: tarde, visao: 12, por_que: "os arcos da margem norte, para quem chega de bote"}
+  - {id: vau_fonte, de: [981.5, 2053], acima: 2, para: [969, 70.5, 2060], hora: dia, visao: 10, por_que: "a fonte que desce em degraus até passar debaixo da trilha"}
+  - {id: vau_mata_norte, de: [930, 1840], acima: 2, para: [960, 86, 1840], hora: dia, visao: 12, por_que: "a mata do norte, com as árvores de silhueta diferente"}
+  - {id: vau_capital_noite, de: [1118, 1980], acima: 2, para: [1146, 69, 1948], hora: noite, visao: 12, por_que: "a estrada da capital de noite"}
+  - {id: vau_remanso_noite, de: [1004, 2095], acima: 2, para: [1036, 66, 2099], hora: noite, visao: 12, por_que: "a volta do remanso de noite"}
+  - {id: vau_fundo, de: [969, 1946, 60.2], para: [984, 57.5, 1934], hora: dia, visao: 10, por_que: "o leito do rio na frente da rede"}
+  - {id: queda_do_rio_grande, de: [1440, 1514], acima: 3, para: [1460, 82, 1478], hora: tarde, visao: 14, por_que: "a maior queda do rio, em braços e lances"}
+  - {id: vau_cais_do_ar, de: [1131, 1968], acima: 2, para: [1151, 79, 1944], hora: tarde, visao: 12, por_que: "a saída para a capital, por baixo do arco e do cais pendurado"}

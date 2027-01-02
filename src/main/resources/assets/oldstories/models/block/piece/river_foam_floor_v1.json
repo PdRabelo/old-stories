@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/piece/river_foam_floor_v1",
+    "particle": "oldstories:block/piece/river_foam_floor_v1"
+  },
+  "elements": [
+    {
+      "name": "renda",
+      "from": [
+        0,
+        -1.7,
+        0
+      ],
+      "to": [
+        16,
+        -1.7,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6.0,
+            0.0,
+            4.0,
+            16.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            16.0,
+            4.0,
+            0.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/piece/river_sponge_floor_v1",
+    "particle": "oldstories:block/piece/river_sponge_floor_v1"
+  },
+  "elements": [
+    {
+      "name": "pe",
+      "from": [
+        5,
+        0,
+        6
+      ],
+      "to": [
+        11,
+        1.5,
+        10.5
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            12.8125,
+            2.25,
+            13.375,
+            3.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            11.5,
+            2.25,
+            12.0625,
+            3.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            12.0625,
+            2.25,
+            12.8125,
+            3.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            13.375,
+            2.25,
+            14.125,
+            3.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            12.8125,
+            2.25,
+            12.0625,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            13.5625,
+            0.0,
+            12.8125,
+            2.25
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "talo",
+      "from": [
+        6.4805,
+        0.9805,
+        6.9805
+      ],
+      "to": [
+        9.0196,
+        5.0195,
+        9.0196
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            14.6875,
+            1.0,
+            14.9375,
+            3.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            14.125,
+            1.0,
+            14.375,
+            3.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            14.375,
+            1.0,
+            14.6875,
+            3.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            14.9375,
+            1.0,
+            15.25,
+            3.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.6875,
+            1.0,
+            14.375,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            15.0,
+            0.0,
+            14.6875,
+            1.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "leque",
+      "from": [
+        -2,
+        3,
+        8
+      ],
+      "to": [
+        18,
+        23,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            0.0,
+            2.5,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            0.0,
+            5.0,
+            10.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "leque2",
+      "from": [
+        0,
+        2,
+        8.75
+      ],
+      "to": [
+        14,
+        17,
+        8.75
+      ],
+      "rotation": {
+        "origin": [
+          7,
+          0,
+          8.75
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            0.0,
+            6.75,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6.75,
+            0.0,
+            8.5,
+            7.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "leque3",
+      "from": [
+        4,
+        1,
+        7
+      ],
+      "to": [
+        16,
+        13,
+        7
+      ],
+      "rotation": {
+        "origin": [
+          10,
+          0,
+          7
+        ],
+        "axis": "y",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            0.0,
+            10.0,
+            6.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            10.0,
+            0.0,
+            11.5,
+            6.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

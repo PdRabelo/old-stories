@@ -1,0 +1,7 @@
+# As luzes das estradas do Vau (mesa/terreno/luzes.py). Quem não está aqui fica escuro de propósito: a estrada do norte e a do Porto antes da horta.
+trechos:
+  - {id: rua, marca: ia0001, escuro: 7, tipos: {lanterna_junco: 3, candeia: 3, jarro: 1}}
+  - {id: curandeira, marca: ia0003, de: 0.48, escuro: 8, tipos: {candeia: 3, marco: 2, jarro: 1, lanterna_junco: 2}}
+  - {id: casa_do_barco, marca: ia0006, escuro: 8, tipos: {lanterna_junco: 2, caracol: 1}}
+  - {id: volta_do_remanso, marca: ia0004, escuro: 12, tipos: {marco: 3, caracol: 2, candeia: 2}}
+  - {id: capital, marca: ia0002, ate: 0.72, escuro: 6, tipos: {marco: 3, candeia: 2, jarro: 1}}

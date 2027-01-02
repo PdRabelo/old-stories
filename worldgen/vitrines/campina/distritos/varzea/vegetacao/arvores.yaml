@@ -18,6 +18,16 @@ especies:
     cogumelos: 14
     distancia: 34
 
+  # As diferentes do bosque (mesa/terreno/tortas.py): um quinto da mata, cada uma com uma silhueta que não se confunde com a da vizinha.
+  azaleia_do_vento:
+    {gerador: torta, jeito: vento, casca: spruce, height: [12, 17], folhas: {minecraft:azalea_leaves: 5, minecraft:flowering_azalea_leaves: 3}, pende: 0.35, variantes: 5}
+  mangue_de_pe:
+    {gerador: torta, jeito: palafita, casca: mangrove, height: [14, 20], folhas: {minecraft:mangrove_leaves: 4, minecraft:oak_leaves: 2}, pende: 0.45, raiz_solta: 0.07, variantes: 5}
+  candelabro_da_varzea:
+    {gerador: torta, jeito: candelabro, casca: oak, height: [14, 20], folhas: {minecraft:cherry_leaves: 7, minecraft:flowering_azalea_leaves: 1}, pende: 0.3, variantes: 5}
+  tronco_teimoso:
+    {gerador: torta, jeito: arco, casca: oak, height: [11, 16], folhas: {minecraft:oak_leaves: 4, minecraft:azalea_leaves: 2}, pende: 0.35, raiz_solta: 0.05, variantes: 5}
+
 avulsas:
   # A casa da curandeira fica entre as raízes do lado leste; a cortina abre para o rio e o remanso.
   - {id: salgueiro_da_curandeira, especie: salgueiro_da_varzea, em: [940, 2004], livre: [[954, 2003, 961, 2016, 78]], ajuste: {height: 34, crown: 23, trunk: 4, nepentes: 9}}
@@ -91,23 +101,28 @@ nenufares:
 bosques:
   - id: mata_do_sul_do_vau
     pontos: [[840, 2060], [910, 2066], [970, 2076], [1000, 2100], [1060, 2106], [1080, 2066], [1130, 2050], [1184, 2050], [1184, 2130], [1040, 2140], [840, 2130]]
-    especies: [[carvalho, 4], [carvalho_jovem, 2], [betula, 1]]
+    especies: [[carvalho, 3], [carvalho_jovem, 1.5], [betula, 2.5], [tronco_teimoso, 0.7], [azaleia_do_vento, 0.7], [candelabro_da_varzea, 0.25]]
     espaco: 10
     densidade: 0.8
   - id: mata_do_norte_do_vau
     pontos: [[840, 1790], [984, 1790], [980, 1870], [1000, 1912], [940, 1908], [840, 1890]]
-    especies: [[carvalho, 4], [carvalho_jovem, 2], [salgueiro, 1]]
+    especies: [[carvalho, 3], [carvalho_jovem, 1.5], [betula, 1.5], [salgueiro, 1.5], [candelabro_da_varzea, 0.3], [azaleia_do_vento, 0.6], [tronco_teimoso, 0.6]]
     espaco: 11
     densidade: 0.75
   - id: mata_da_ponta
     pontos: [[1024, 1796], [1130, 1800], [1090, 1850], [1072, 1912], [1036, 1912]]
-    especies: [[carvalho_jovem, 2], [betula, 2], [salgueiro, 1]]
+    especies: [[carvalho_jovem, 2], [betula, 2], [salgueiro, 1], [candelabro_da_varzea, 0.2], [azaleia_do_vento, 0.7], [tronco_teimoso, 0.4]]
     espaco: 11
     densidade: 0.6
+  - id: mata_do_morro               # o morro por trás do cais do ar: era um campo pelado em patamares
+    pontos: [[1166, 1900], [1184, 1896], [1184, 2012], [1166, 2012], [1158, 1994], [1166, 1972], [1176, 1958], [1172, 1930]]
+    especies: [[carvalho, 2], [carvalho_jovem, 1], [betula, 1.5], [azaleia_do_vento, 0.8], [tronco_teimoso, 0.6], [candelabro_da_varzea, 0.3]]
+    espaco: 10
+    densidade: 0.75
 beira_agua:
   - id: salgueiros_da_varzea
     caixa: [840, 1790, 1184, 2130]
-    especies: [[salgueiro, 1]]
+    especies: [[salgueiro, 2], [mangue_de_pe, 1]]
     espaco: 24
     densidade: 0.6
     faixa: [2, 6]

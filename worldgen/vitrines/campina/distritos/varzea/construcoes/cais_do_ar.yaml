@@ -1,0 +1,11 @@
+id: cais_do_ar
+lugar: lugar:vau
+funcao: o arco por onde a estrada da capital entra no Vau, com um cais do Antigo Império pendurado no alto
+gerador: arquivo
+estado: ficha
+assinatura: 'um arco de pedra torto por cima da estrada, do morro a um pilar dentro do rio, e debaixo dele um cais de mármore a treze blocos do chão, com a escada que termina no ar'
+singular: 'as conchas de rio grudadas na pedra, todas na altura do cais: houve um tempo em que a água chegava ali, e quem construiu os postes de amarra contava com ela'
+ligacoes: []
+posicao: {x: 1146, z: 1948}
+rotacao: 0
+solitaria: true        # sobe-se pelo morro; ninguém mora

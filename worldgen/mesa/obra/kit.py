@@ -92,7 +92,23 @@ PAPEIS = {
     "ervas_teto": ("hanging_herbs", ("face", "facing", "look"), None),             # face="ceiling"; DESENHOS: curandeira, folha, tres
     "canoa_emborcada": ("upturned_canoe", ("face", "facing", "look"), None),       # um por bloco: 0 proa, 1 meio, 2 remendo, 3 furo, 4 popa (a popa vira ao contrário)
     "varal": ("river_laundry", ("face", "facing", "look"), None),
-    "canoa": ("river_canoe", ("face", "facing", "look"), None),                    # look 0 proa a 5 popa, um por bloco
+    "canoa": ("river_canoe", ("face", "facing", "look"), None),                    # um por bloco: 0 proa, 1 a 4 meios, 5 popa (com a facing ao contrário), 6 a frente mordida
+    # as luzes do caminho (2027-01-02): âmbar, menos o caracol, que é verde-água
+    "marco": ("river_cairn", ("face", "facing", "look"), None),                    # 0 cinco, 1 alto, 2 portal, 3 caído; luz 10
+    "candeia": ("shell_lamp", ("face", "facing", "look"), None),                   # face="floor" (forquilha, pedra baixa, três) ou "wall"; luz 11
+    "lanterna_junco": ("reed_lantern", ("face", "facing", "look"), None),          # face="floor" ou "ceiling"; 0 cone, 1 barriguda, 2 par, 3 tombada; luz 12
+    "caracol": ("glow_snail", ("face", "facing", "look"), None),                   # face="floor" ou "wall"; 0 um, 1 ninhada, 2 fila, 3 de costas, 4 recolhido; luz 7
+    # a água viva (2027-01-02): quem põe é `cascata.vestir`, no ar em volta da água, nunca dentro dela
+    "veu": ("waterfall_veil", ("face", "facing", "look"), None),                   # face="wall", facing da água para fora; 0-1 crista, 2-4 corpo, 5 ralo, 6-7 franja
+    "espuma": ("river_foam", ("face", "facing", "look"), None),                    # logo acima da água; 0 mancha, 1 meia, 2 quina, 3 riscos, 4 bolhas, 5 rendada, 6 monte
+    "bruma": ("fall_mist", ("face", "facing", "look"), None),                      # logo acima da água; 0 baixa, 1 alta, 2 gotas; cada uma toca o som da queda
+    # o fundo do rio: aceitam água por dentro (waterlogged=True)
+    "mexilhao": ("river_clam", ("face", "facing", "look", "waterlogged"), None),       # look 0 a 4; luz 4
+    "esponja": ("river_sponge", ("face", "facing", "look", "waterlogged"), None),      # 0 candelabro, 1 leque, 2 tubos, 3 almofada, 4 ramos, 5 taça
+    "afundado": ("sunken_finds", ("face", "facing", "look", "waterlogged"), None),     # 0 baú, 1 balde, 2 roda, 3 cabeça, 4 sino, 5 pratos, 6 remo, 7 berço
+    "rede_estendida": ("slung_net", ("face", "facing", "look"), None),             # deitada sobre a água: 0 quina, 1 borda, 2 meio, 3 meio com coisa, 4 borda rasgada, 5 meio com pano
+    "chapeu_chamine": ("chimney_pot", ("face", "facing", "look"), None),           # em cima de um bloco cheio; solta fumaça que se vê de longe, sem fogo à vista
+    "respiro": ("smoke_vent", ("face", "facing", "look"), None),                   # face="wall" ou "floor": a fresta tisnada por onde a fumaça sai, com a brasa no fundo
     "cortina_salgueiro": ("willow_curtain", ("part",), None),
     "folha_nenufar": ("giant_lily_pad", ("north", "south", "east", "west", "vein"), None),
     "nenufar_flor": ("blooming_lily", ("face", "facing", "look"), None),           # no ar logo acima da água
@@ -144,6 +160,9 @@ DESENHOS = {
     "peixe_vara": ("aberto", "par", "fieira"),
     "ervas_teto": ("curandeira", "folha", "tres"),
     "canoa_emborcada": ("proa", "meio", "remendo", "furo", "popa"),
+    "canoa": ("proa", "cavernas", "banco", "manta", "remos", "popa", "mordida"),
+    "chapeu_chamine": ("torto", "dois", "telhas", "laje", "ferro"),
+    "respiro": ("ripas", "barro", "calco", "varas"),
 }
 
 
@@ -180,6 +199,7 @@ class Obra:
         self.id = id
         self.semente = semente if semente is not None else int(hashlib.sha1(id.encode()).hexdigest()[:8], 16)
         self.b: dict[tuple[int, int, int], State] = {}
+        self._cantos: dict = {}
         self.notas: list[str] = []
         # o chão: y do bloco de cima por coluna (sem entrada = -1, o chão plano da bancada). As peças de encaixe
         # (fundação, patamar) atualizam isso; o desgaste e o mato assentam nele.
@@ -231,10 +251,18 @@ class Obra:
         x0, z0 = int(gx // 1), int(gz // 1)
         fx, fz = gx - x0, gz - z0
         fx, fz = fx * fx * (3 - 2 * fx), fz * fz * (3 - 2 * fz)
-        v = [[self.acaso("ruido", nome, x0 + i, z0 + j) for j in (0, 1)] for i in (0, 1)]
+        v = [[self._canto(nome, x0 + i, z0 + j) for j in (0, 1)] for i in (0, 1)]
         a = v[0][0] * (1 - fx) + v[1][0] * fx
         b = v[0][1] * (1 - fx) + v[1][1] * fx
         return a * (1 - fz) + b * fz
+
+    def _canto(self, nome, x, z) -> float:
+        """O sorteio de um nó do ruído, guardado: a mesma mancha é consultada bloco a bloco."""
+        k = (nome, x, z)
+        v = self._cantos.get(k)
+        if v is None:
+            v = self._cantos[k] = self.acaso("ruido", nome, x, z)
+        return v
 
     def rng(self, *chave) -> random.Random:
         return random.Random(int(self.acaso(*chave) * 2 ** 53))
@@ -278,6 +306,7 @@ class Obra:
 
     def ar(self, x, y, z):
         """Ar explícito: abre um vão (a estrutura no jogo apaga o que houver ali)."""
+        self.rochedo.discard((x, y, z))
         self.b[(x, y, z)] = S("air")
 
     def get(self, x, y, z) -> State | None:

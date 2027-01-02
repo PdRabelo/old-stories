@@ -1,0 +1,11 @@
+id: boca_do_bocudo
+lugar: lugar:vau
+funcao: a margem de pedra que o rio abriu em arcos, onde dorme o peixe velho
+gerador: arquivo
+estado: ficha
+assinatura: 'cinco pilares tortos e quatro arcos de tamanhos diferentes na beira do rio, o maior deles entrando no escuro com três linhas de pesca partidas penduradas'
+singular: 'no poço há remo, balde, baú e anzol, e nenhum pedaço de rede: quem cortou a de Kaelor não foi o Bocudo'
+ligacoes: []
+posicao: {x: 898, z: 1892}
+rotacao: 0
+solitaria: true        # só se chega de bote ou a nado

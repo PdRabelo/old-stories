@@ -14,4 +14,4 @@ altura: 384
 bordas: {norte: montanha, sul: aberta, leste: aberta, oeste: costa}
 
 mundo: {oficial: true}
-entrada: {x: 960, y: 69, z: 1999, olhar: -110}  # trecho aberto do caminho da curandeira, voltado para o remanso
+entrada: {x: 960, y: 64, z: 1953, olhar: -172}  # deitado na rede da corrente, de frente para a corda dos pertences e, do outro lado do rio, para o berço das folhas (cena rede_da_corrente)

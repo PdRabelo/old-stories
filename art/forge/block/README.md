@@ -182,7 +182,11 @@ sem isto tem colisão e contorno recortados a 0..16; limites no docstring de `bl
   `m.phase` (0 a 1) e só a **pintura** pode mudar (geometria diferente é erro). Os quadros são reduzidos de cores
   juntos; o install grava a folha e o `.mcmeta` (com largura e altura do quadro, que pode não ser quadrado). O cartão
   e o olho da mesa mostram o primeiro quadro.
-- `particles = [dict(type=, chance=, from=, to=, speed=)]` (só `connected` sem `corner`): vai para o
+- **em `shape`** (fumaça de chaminé, bruma de queda, vaga-lume): `particles` é contada a cada tick, aparece de longe e gira com a peça
+  (`EmitterShapeBlock`). `chance` é **por tick** (0.05 = uma por segundo), e cada linha aceita ainda `spread=[x, y, z]` (sorteio somado à velocidade),
+  `far=True` (vista de longe, como a fumaça da fogueira) e `looks=[0, 2]` (só nesses desenhos). `sound_loop = dict(id=, volume=, pitch=, every=)` toca um
+  som a cada `every` ticks. Não combina com `sway`, `motion` nem `states`;
+- **em `connected`** (sem `corner`): `particles = [dict(type=, chance=, from=, to=, speed=)]` vai para o
   `oldstories_blocks.json` e o jogo registra um `ParticleConnectedBlock`. `chance` é por chamada do `animateTick`
   (um bloco perto é chamado cerca de uma vez a cada 2 ou 3 s); `from`/`to` em px do bloco (0..16), simétricos, porque a
   zona não gira com a peça.
@@ -198,8 +202,8 @@ sem isto tem colisão e contorno recortados a 0..16; limites no docstring de `bl
   classe nova. O install grava `states`, `state_default`, `state_light` e `state_particles`.
 
 **Desenhos à escolha** (`looks = ["bota", "gaiola", ...]`, até 8, só `shape`): um bloco só com vários desenhos, escolhidos
-pela propriedade `look` (0 a 7) em vez de sorteados. O `model(m, face, variant)` recebe o índice. No criativo, clicar com a
-mão vazia passa para o próximo. No jogo: `LookShapeBlock`.
+pela propriedade `look` (0 a 7) em vez de sorteados. O `model(m, face, variant)` recebe o índice. Para trocar no
+jogo, o Bastão de Depuração (`/give @s debug_stick`): o clique de mão vazia saiu, porque desmontava barco de quem só passeava. `LookShapeBlock`.
 
 **Pendurada que balança com o vento** (`sway`, só `shape` de face `ceiling`; ver `sway.py`): a peça inteira gira em volta do
 ponto de onde pende; amplitude, período e um som opcional na rajada. Nada passa de y = 16. O cartão mostra a peça parada e
@@ -208,7 +212,9 @@ nos extremos. No jogo: `SwayShapeBlock` + `SwayPieceRenderer`, com um vento só 
 **Coluna com arranjos e luz na ponta:** `pillar` aceita `variants`/`weights` (`model(m, part, variant)`, sorteados por
 posição: a emenda entre partes tem que servir a qualquer par) e `light_parts = {"base": 10}` (luz só naquelas partes).
 
-**Planta de água:** `waterlog=True` (só `pillar`; `WaterPillarBlock`) deixa a coluna viver dentro da água, com o pé submerso e
+**Coisa do fundo:** `waterlog=True` num `shape` com `looks` (`WaterShapeBlock`): mexilhão, esponja, o que afundou.
+
+**Planta de água:** `waterlog=True` (em `pillar`; `WaterPillarBlock`) deixa a coluna viver dentro da água, com o pé submerso e
 o topo no ar (o blockstate não muda: a propriedade `waterlogged` só mexe na água). `on_water=True` (só `shape` de face
 `floor`) faz o item se pôr na superfície da água, como o nenúfar do jogo; y = 0 da peça é o bloco acima da água, cuja
 lâmina fica uns 2 px abaixo (y = -2).

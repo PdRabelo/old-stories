@@ -70,15 +70,15 @@ def test_meia_agua_cai_meio_bloco_por_bloco():
     assert (o.get(2, 3, 0).get("type"), o.get(3, 3, 0).get("type")) == ("top", "bottom")
 
 
-def test_chamine_esconde_a_fogueira():
+def test_chamine_fuma_sem_fogueira():
+    """A fogueira no topo aparecia por qualquer lado aberto (vistoria de 2027-01-02): agora é o bloco próprio, e nenhuma fogueira sobra."""
     o = Obra("t")
     chamine(o, 0, 3, 0, 1, 0, 10, S("stone_bricks"), estreita=(1, 2, 0, 1, 5))
-    fogo = [p for p, s in o.b.items() if s.name == "minecraft:campfire"]
-    assert len(fogo) == 1
-    x, y, z = fogo[0]
-    assert o.get(x, y + 1, z).name == "minecraft:air"                   # a boca fica aberta para a fumaça
-    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):                    # os lados ficam fechados
-        assert o.cheio(x + dx, y, z + dz)
+    assert not [p for p, s in o.b.items() if s.name == "minecraft:campfire"]
+    boca = [p for p, s in o.b.items() if s.name in ("oldstories:chimney_pot", "oldstories:smoke_vent")]
+    assert boca
+    for x, y, z in boca:
+        assert not o.cheio(x, y + 1, z)                                  # a fumaça sai livre
 
 
 def test_ferraria_constroi_igual_e_vira_template():

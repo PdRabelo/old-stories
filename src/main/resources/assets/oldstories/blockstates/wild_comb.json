@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "oldstories:block/wild_comb",
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/wild_comb_v1",
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/wild_comb_v2",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/wild_comb_v3",
+        "weight": 5
+      }
+    ]
+  }
+}

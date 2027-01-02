@@ -1,0 +1,233 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/piece/waterfall_veil_wall_v1",
+    "particle": "oldstories:block/piece/waterfall_veil_wall_v1"
+  },
+  "elements": [
+    {
+      "name": "fundo",
+      "from": [
+        0,
+        0,
+        15.5
+      ],
+      "to": [
+        16,
+        15,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            2.5,
+            1.875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            0.0,
+            4.5,
+            1.875
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "frente",
+      "from": [
+        0,
+        0,
+        14.25
+      ],
+      "to": [
+        16,
+        14,
+        14.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            0.0,
+            6.5,
+            1.75
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6.5,
+            0.0,
+            8.5,
+            1.75
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "dobra",
+      "from": [
+        0,
+        13.75,
+        14.25
+      ],
+      "to": [
+        16,
+        13.75,
+        16.25
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          13.75,
+          14.25
+        ],
+        "axis": "x",
+        "angle": -45.0
+      },
+      "faces": {
+        "down": {
+          "uv": [
+            4.25,
+            2.125,
+            2.25,
+            2.375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            2.375,
+            2.25,
+            2.125
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "beico",
+      "from": [
+        0,
+        15.2,
+        15.5
+      ],
+      "to": [
+        16,
+        15.2,
+        20.5
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            13.875,
+            0.0,
+            11.875,
+            0.625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            13.875,
+            0.625,
+            11.875,
+            0.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "solto0",
+      "from": [
+        9,
+        3,
+        14.6
+      ],
+      "to": [
+        12,
+        13,
+        14.6
+      ],
+      "rotation": {
+        "origin": [
+          10.5,
+          0,
+          14.6
+        ],
+        "axis": "y",
+        "angle": -45.0
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            9.25,
+            0.0,
+            8.875,
+            1.25
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8.875,
+            0.0,
+            9.25,
+            1.25
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "apoio",
+      "from": [
+        2.5,
+        0,
+        14
+      ],
+      "to": [
+        2.5,
+        15,
+        16
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0.25,
+            0.25,
+            0.0,
+            2.125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.25,
+            0.25,
+            2.125
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

@@ -3,7 +3,8 @@ biomas. Não escreve nada no save (isso é pacote.py)."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from pathlib import Path
 
 import numpy as np
 
@@ -56,10 +57,10 @@ def _itens(v, plano=None):
 
 
 def checar(v, plano=None) -> list[str]:
-    from . import arvores, chao
+    from . import arvores, chao, fundo, luzes
     terreno, agua = _itens(v, plano)
     veg = getattr(v, "vegetacao", {}) or {}
-    return checar_relevo(terreno) + checar_agua(agua) + chao.checar(veg) + arvores.checar(veg)
+    return checar_relevo(terreno) + checar_agua(agua) + chao.checar(veg) + arvores.checar(veg) + fundo.checar(veg) + luzes.checar(veg)
 
 
 def vestir(t: "Terreno"):
@@ -77,24 +78,34 @@ def vestir(t: "Terreno"):
         from .marcas import reservas
         if pl.obras_lote:                  # a pegada das obras de lote, no chão de antes do chão por área
             from types import SimpleNamespace
-            from mesa.obra.lugar import rodar_de_lote
+            from mesa.obra import guardada
             y0 = (np.ceil(t.h - 0.5) - 1).astype(np.int64)
             nivel = np.where(np.isfinite(t.agua.nivel), t.agua.nivel, -1e9)
             agua = np.maximum(nivel, t.ctx.nivel_do_mar - 1)
             agua = np.where(agua > y0, np.round(agua), -10_000).astype(np.int64)
-            for ol in pl.obras_lote:
-                rodar_de_lote(ol, SimpleNamespace(y=y0, agua=agua))
+            guardada.rodar(pl.obras_lote, SimpleNamespace(y=y0, agua=agua), inspecionar=False)
         reserva = reservas(pl, t.h.shape)
     c = chao.calcular(t, mundo(t), veg, reserva)
     arv = arvores.plantar(c, veg, v.semente)
     if pl is not None:
-        from mesa.obra.lugar import construir_no_lugar, inspecionar_todas, rodar_de_lote
+        from mesa.obra import guardada
+        from mesa.obra.lugar import construir_no_lugar
         from .marcas import montar_pecas
         for nl in pl.obras:
             construir_no_lugar(nl, c.y, np.where(c.molhado, c.agua, c.y))
-        inspecionar_todas([(ol, rodar_de_lote(ol, c, arv)) for ol in pl.obras_lote])           # e de novo no chão do jogo: são estes os blocos que vão
+        n = guardada.rodar(pl.obras_lote, c, arv)        # e de novo no chão do jogo: são estes os blocos que vão
+        print(f"  obras de lote: {n} de {len(pl.obras_lote)} rodaram; as outras não mudaram")
         arvores.aparar_folhas(arv, {p: s for ol in pl.obras_lote for p, s in ol.blocos.items()})
         montar_pecas(pl, c)
+        from . import fundo, luzes, queda, rochas
+        from .marcas import Peca
+        pedras = {(int(x), int(z)) for r in (rochas.da_vitrine(t) if (v.vegetacao or {}).get("fundo") else ()) for x, z in zip(r.x.tolist(), r.z.tolist())}
+        molhado = c.molhado
+        pedras |= {(x, z) for (x, y, z), _ in arvores.blocos_no_mundo(arv)
+                   if 0 <= x < molhado.shape[1] and 0 <= z < molhado.shape[0] and molhado[z, x] and y <= c.agua[z, x]}
+        pl.pecas += [Peca(n, b) for n, b in queda.pecas(c, t.agua, [p.blocos for p in pl.pecas]) if b]
+        pl.pecas += [Peca(n, b) for n, b in fundo.pecas(v, c, [p.blocos for p in pl.pecas], pedras) if b]
+        pl.pecas += [Peca(n, b) for n, b in luzes.pecas(v, c, [p.blocos for p in pl.pecas], arvores.blocos_no_mundo(arv)) if b]
     return c, arv
 
 
@@ -159,7 +170,53 @@ def _estrada_na_margem(h, g: Grade, terreno, ctx: Contexto, ag: Agua):
 
 def montar(v, plano=None) -> Terreno:
     """O terreno da vitrine. plano: o que as marcas da mesa viraram (terreno.marcas.plano). None = ler o
-    marcas.json e fazer o plano; False = sem as marcas."""
+    marcas.json e fazer o plano; False = sem as marcas. O terreno inteiro com as marcas fica guardado (guarda.py)."""
+    if plano is not None:
+        return _montar(v, plano)
+    from . import guarda
+    chave = _chave_do_terreno(v)
+    t = guarda.buscar(f"terreno_{v.id}", chave, _mesmas_obras)
+    if t is not None:
+        print("  terreno: nada mudou desde a última montagem")
+        t.vitrine = v
+        return t
+    t = _montar(v)
+    guarda.guardar(f"terreno_{v.id}", chave, replace(t, vitrine=None), _obras_provadas(t.plano))
+    return t
+
+
+SO_VESTEM = ("chao.py", "arvores.py", "gigantes.py", "forja.py", "parede.py", "pacote.py", "guardado.py", "guarda.py", "regiao.py", "mapa.py",
+             "fundo.py", "luzes.py", "tortas.py",             "previa.py")                           # mexem no que vem depois do relevo
+
+
+def _chave_do_terreno(v) -> str:
+    """Os dados da vitrine, o mapa-mãe e o código do relevo. O programa de uma obra entra só se o plano a provou (`_obras_provadas`)."""
+    from . import guarda
+    partes = [guarda.codigo("mesa/terreno/*.py", fora=SO_VESTEM), guarda.codigo("mesa/mundo.py", "mesa/dados.py", "mesa/distritos.py", "osw/core/*.py"),
+              getattr(v, "semente", None)]
+    for a in sorted(p for p in v.pasta.rglob("*") if p.is_file() and p.suffix in (".yaml", ".json", ".npz", ".png")):
+        if a.name != "postos.json":
+            partes += [a.relative_to(v.pasta).as_posix(), a.read_bytes()]
+    for a in (mundo.PASTA / "mundo.yaml", mundo.PASTA / "continente.npz"):
+        partes.append(a.read_bytes() if a.exists() else b"")
+    return guarda.resumo(*partes)
+
+
+def _obras_provadas(pl) -> dict:
+    from . import guarda
+    from mesa.obra import guardada
+    d = {str(nl.arquivo): guarda.resumo(Path(nl.arquivo).read_bytes()) for nl in pl.obras} if pl is not None else {}
+    return {"motor": guardada._codigo(), **d} if d else {}
+
+
+def _mesmas_obras(antes: dict) -> bool:
+    from . import guarda
+    from mesa.obra import guardada
+    return all(guardada._codigo() == r if a == "motor" else (Path(a).exists() and guarda.resumo(Path(a).read_bytes()) == r)
+               for a, r in antes.items())
+
+
+def _montar(v, plano=None) -> Terreno:
     plano, terreno, ctx, fina, h, ag = fino_e_agua(v, plano)
     cfg = v.config
     ox, oz = cfg["origem_mundo"]["x"], cfg["origem_mundo"]["z"]

@@ -670,27 +670,6 @@ def moldar_queda(h, g: Grade, rio: Rio, iq: int, alt: int, cam: Camadas):
     cam.rocha[sl] = rocha | mexeu | face_boca
 
 
-def dentes(h, g: Grade, rio: Rio, iq: int, alt: int, cam: Camadas, eu: int):
-    """Pedras na própria boca de uma queda larga: dividem a lâmina em fios de larguras diferentes."""
-    if alt < CENARIO_MIN or rio.cenario <= 0:
-        return
-    meia = float(min(rio.meia_e[iq], rio.meia_d[iq]))
-    if meia < 2.7:
-        return
-    rng = np.random.default_rng((rio.semente + 104729 * (iq + 1)) & 0x7FFFFFFF)
-    n = len(rio.centro)
-    tg = rio.centro[min(iq + 5, n - 1)] - rio.centro[max(iq - 5, 0)]
-    tg = tg / max(float(np.hypot(*tg)), 1e-9)
-    nrm = np.array((tg[1], -tg[0]))
-    quantos = 1 if meia < 4.2 else 2
-    postos = [rng.uniform(-0.2, 0.45)] if quantos == 1 else [rng.uniform(-0.55, -0.25), rng.uniform(0.2, 0.5)]
-    for desvio in postos:
-        c = rio.centro[iq] + nrm * desvio * meia - tg * rng.uniform(0.0, 1.5)
-        raio = rng.uniform(0.75, max(0.8, meia * 0.2))
-        _gota(h, g, cam, eu, c[0], c[1], raio * 2.2, raio, float(np.arctan2(tg[1], tg[0])),
-              rio.nivel[iq] + rng.uniform(1.0, 2.8), rio.nivel[iq], int(rng.integers(1 << 30)), True)
-
-
 def feicoes(h, g: Grade, rio: Rio, cam: Camadas, eu: int):
     """O que quebra a canaleta: ilhas compridas nos rasos largos, pedras nas gargantas, nas corredeiras e no pé
     das quedas, e uma pedra solta de vez em quando. Sempre sobra passagem para a água."""
@@ -952,6 +931,7 @@ def aplicar(h, g: Grade, agua: dict, ctx: Contexto):
     """Cava lagos e rios em h (grade fina), nesta ordem, e devolve a água para o pacote e a água por coluna.
     Cada rio enxerga a água dos lagos e dos rios anteriores: a ordem do arquivo importa (o principal primeiro,
     depois os afluentes)."""
+    from . import queda
     rios = []
     cam = Camadas.vazias(h.shape)
     donos = []
@@ -968,7 +948,7 @@ def aplicar(h, g: Grade, agua: dict, ctx: Contexto):
         for iq, alt in rio.quedas:
             moldar_queda(h, g, rio, iq, alt, cam)
         for iq, alt in rio.quedas:
-            dentes(h, g, rio, iq, alt, cam, len(donos))
+            queda.lances(h, g, rio, iq, alt, cam, len(donos))
         feicoes(h, g, rio, cam, len(donos))
         donos.append(rio.id)
         rios.append(rio)

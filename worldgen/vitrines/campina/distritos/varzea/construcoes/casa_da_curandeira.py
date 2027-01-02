@@ -187,10 +187,8 @@ def construir() -> Obra:
         o.por(0, 3, -2, papel("prateleira_garrafas", facing="east", part="single"))
         o.vida("a sala dos remédios", 2, 1, -3, "trabalhar", "Maerwen", "vidros cheios e nenhuma receita escrita: ela diz que mora tudo na testa; o óleo de peixe que Kaelor manda de graça está no cesto", prova=(0, 1, -2))
     for y in range(2, 11):
-        o.por(2, y, -6, pedra(2, y, -6) if y < 4 else S("mossy_cobblestone_wall" if o.acaso("cano", y) < 0.5 else "cobblestone_wall"))
-    o.por(2, 11, -6, S("campfire", lit=True, facing="south", signal_fire=True, waterlogged=False))
-    for d, (dx, dz) in {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}.items():
-        o.por(2 + dx, 11, -6 + dz, S("spruce_trapdoor", facing=d, half="bottom", open=True, powered=False, waterlogged=False))
+        o.por(2, y, -6, pedra(2, y, -6) if y < 4 or y == 10 else S("mossy_cobblestone_wall" if o.acaso("cano", y) < 0.5 else "cobblestone_wall"))
+    o.por(2, 11, -6, papel("chapeu_chamine", face="floor", facing="east", look="torto"))
     o.por(2, 6, -3, S("lantern", hanging=True, waterlogged=False))
     for y in range(7, 12):
         if o.cheio(2, y, -3):
@@ -235,11 +233,10 @@ def construir() -> Obra:
         o.por(2, 3, 6, papel("prateleira_garrafas", facing="east", part="single"))
         o.vida("as três camas do rio", 4, 1, 5, "dormir", "quem o rio traz", "três estrados de tábua de caixote; o do meio está desfeito: alguém acabou de se levantar dele", prova=(5, 2, 6))
 
-    # ================================================================ fora: a rede da porta, o tacho, o banco, os três lençóis
+    # ================================================================ fora: o tacho, o banco, os três lençóis
     patamar(o, {(x, z) for x in (7, 8) for z in (-4, -3, -2)}, 0, topo=pedra, arrimo=pedra)
     for z in (-3, -2):
         escada_de_terreno(o, 8, z, "east", 0, material="cobblestone")
-    o.por(7, 2, -4, papel("rede", facing="east", part="single"), so_vazio=True)
     o.por(7, 2, -2, papel("lanterna_parede", face="wall", facing="east"), so_vazio=True)
     # o terreiro: chão batido num nível só, com o tacho no meio, a mesa de pisar erva e o canteiro na beirada
     batido = mistura(o, {S("packed_mud"): 5, S("coarse_dirt"): 4, S("gravel"): 1}, "terreiro")

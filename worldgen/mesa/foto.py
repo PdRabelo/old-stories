@@ -386,6 +386,9 @@ def rodar(v, ids: list[str], fonte: str = "save", avulsa: dict | None = None, ve
     if lista:
         ps += [ponto(d) for d in yaml.safe_load(Path(lista).read_text(encoding="utf-8"))["itens"]]
     fixas = not (avulsa or lugar or lista or shaders or obras)        # só estas servem à medida de contraste, que compara voltas
+    if lugar:                                        # a câmera fixa com o nome do lugar na frente entra junto; as outras, só pedidas pelo nome
+        tem = {p.id for p in ps}
+        ps += [p for p in pontos(v) if p.id not in tem and (p.id.startswith(f"{lugar}_") or p.id in ids)]
     if ids:
         falta = set(ids) - {p.id for p in ps}
         if falta:

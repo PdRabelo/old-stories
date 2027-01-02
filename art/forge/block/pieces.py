@@ -685,8 +685,9 @@ def definition_extra(meta, built):
             raise SystemExit(f"{meta.get('name')}: light_parts só em pillar, por parte ({PARTS['pillar']})")
         out["light_parts"] = {k: int(v) for k, v in meta["light_parts"].items()}
     if meta.get("waterlog"):
-        if kind != "pillar":
-            raise SystemExit(f"{meta.get('name')}: waterlog só em pillar (WaterPillarBlock)")
+        if kind not in ("pillar", "shape") or kind == "shape" and (not meta.get("looks") or meta.get("particles") or meta.get("sway")):
+            raise SystemExit(f"{meta.get('name')}: waterlog só em pillar (WaterPillarBlock) ou em shape com looks, sem partículas nem sway "
+                             f"(WaterShapeBlock)")
         out["waterlog"] = True
     if meta.get("on_water"):
         if kind != "shape" or list(meta["faces"]) != ["floor"]:
@@ -708,9 +709,15 @@ def definition_extra(meta, built):
     if kind == "connected" and meta.get("corner"):
         out["corner"] = True
     if meta.get("particles"):
-        if kind != "connected" or meta.get("corner"):
-            raise SystemExit(f"{meta.get('name')}: particles só em connected sem corner (o Java só tem esse)")
+        if kind not in ("connected", "shape") or meta.get("corner"):
+            raise SystemExit(f"{meta.get('name')}: particles só em shape (EmitterShapeBlock) ou connected sem corner")
+        if kind == "shape" and (meta.get("sway") or meta.get("motion") or meta.get("states")):
+            raise SystemExit(f"{meta.get('name')}: shape com particles não balança, não gira nem tem estados (o Java é outro)")
         out["particles"] = list(meta["particles"])
+    if meta.get("sound_loop"):
+        if kind != "shape" or not meta.get("particles"):
+            raise SystemExit(f"{meta.get('name')}: sound_loop só em shape com particles (EmitterShapeBlock)")
+        out["sound_loop"] = dict(meta["sound_loop"])
     if meta.get("row_layout"):
         out["row_layout"] = meta["row_layout"]
         out["shapes"] = {state_key(meta, p, st): [built["models"][state_key(meta, p, st)]["boxes"]]

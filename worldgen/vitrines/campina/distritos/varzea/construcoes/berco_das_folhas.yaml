@@ -1,0 +1,11 @@
+id: berco_das_folhas
+lugar: lugar:vau
+funcao: a pedra de onde descem as folhas gigantes do Vau
+gerador: arquivo
+estado: ficha
+assinatura: 'um esporão de pedra furado de lado a lado, com um arco por cima do rio e três tanques em degraus que derramam um no outro até a baía'
+singular: 'em cada tanque as folhas são maiores que no de cima; a do último está amarrada a uma estaca, esperando a cheia que a leva para a vila'
+ligacoes: []
+posicao: {x: 984, z: 1900}
+rotacao: 0
+solitaria: true        # ninguém mora: sobe-se para cortar muda e para olhar o rio

@@ -174,7 +174,7 @@ def carregar(pasta: Path) -> Vitrine:
         raise ErroFormato(f"{pasta}: falta vitrine.yaml")
     cfg = _yaml(cfg_p) or {}
     todas = distritos_.pastas(pasta)
-    distritos, marcas, agua, veg = {}, [], {}, {"chao": [], "arvores": []}
+    distritos, marcas, agua, veg = {}, [], {}, {"chao": [], "arvores": [], "fundo": [], "luzes": []}
     lugares, construcoes, ocupantes, terreno = {}, {}, {}, []
     for d, p in todas:
         prefixo = f"distritos/{d}/" if d else ""

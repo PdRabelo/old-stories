@@ -1148,5 +1148,19 @@
   "block.oldstories.hanging_herbs": "Ervas Penduradas",
   "block.oldstories.rope_coil": "Rolo de Corda",
   "block.oldstories.upturned_canoe": "Canoa Emborcada",
-  "block.oldstories.willow_rope_line_red": "Corda da Balsa"
+  "block.oldstories.willow_rope_line_red": "Corda da Balsa",
+  "block.oldstories.chimney_pot": "Chapéu de Chaminé",
+  "block.oldstories.smoke_vent": "Respiro de Fumaça",
+  "block.oldstories.slung_net": "Rede Estendida",
+  "block.oldstories.river_clam": "Mexilhão do Rio",
+  "block.oldstories.river_sponge": "Esponja do Rio",
+  "block.oldstories.sunken_finds": "Coisa Afundada",
+  "block.oldstories.waterfall_veil": "Véu da Queda",
+  "block.oldstories.river_foam": "Espuma do Rio",
+  "block.oldstories.fall_mist": "Bruma da Queda",
+  "block.oldstories.river_cairn": "Marco do Rio",
+  "block.oldstories.shell_lamp": "Candeia de Concha",
+  "block.oldstories.reed_lantern": "Lanterna de Junco",
+  "block.oldstories.glow_snail": "Caracol-Lume",
+  "block.oldstories.wild_comb": "Favo Bravo"
 }

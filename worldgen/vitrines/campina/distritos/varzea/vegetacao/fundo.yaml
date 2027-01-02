@@ -1,0 +1,6 @@
+# O que há debaixo d'água no Vau: canteiros de tipos diferentes no leito do rio, do remanso e do afluente (mesa/terreno/fundo.py).
+trechos:
+  - {id: remanso, caixa: [955, 1940, 1075, 2096], passo: 8}
+  - {id: rio_acima, caixa: [846, 1850, 955, 1950], passo: 10, pesos: {tronco: 3, prado: 5}}
+  - {id: rio_abaixo, caixa: [1075, 1800, 1178, 1990], passo: 10, pesos: {tronco: 3, seixos: 3}}
+  - {id: afluente, caixa: [955, 1800, 1075, 1940], passo: 9, pesos: {recife: 6, jardim: 4}}

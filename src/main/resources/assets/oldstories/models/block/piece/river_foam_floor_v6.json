@@ -1,0 +1,285 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/piece/river_foam_floor_v6",
+    "particle": "oldstories:block/piece/river_foam_floor_v6"
+  },
+  "elements": [
+    {
+      "name": "base",
+      "from": [
+        0,
+        -1.7,
+        0
+      ],
+      "to": [
+        16,
+        -1.7,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6.0,
+            0.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            8.0,
+            4.0,
+            0.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "meio",
+      "from": [
+        0,
+        -0.4,
+        0
+      ],
+      "to": [
+        16,
+        -0.4,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            14.0,
+            0.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            8.0,
+            12.0,
+            0.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "alto",
+      "from": [
+        0,
+        0.9,
+        0
+      ],
+      "to": [
+        16,
+        0.9,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6.0,
+            8.0,
+            4.0,
+            16.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            16.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "tufo0",
+      "from": [
+        3,
+        -2,
+        8.5
+      ],
+      "to": [
+        12,
+        3,
+        8.5
+      ],
+      "rotation": {
+        "origin": [
+          7.5,
+          0,
+          8.5
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.25,
+            8.0,
+            9.125,
+            10.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            9.125,
+            8.0,
+            10.25,
+            10.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "tufo1",
+      "from": [
+        5,
+        -2,
+        7.5
+      ],
+      "to": [
+        13,
+        3,
+        7.5
+      ],
+      "rotation": {
+        "origin": [
+          9,
+          0,
+          7.5
+        ],
+        "axis": "y",
+        "angle": -45.0
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.25,
+            8.0,
+            11.25,
+            10.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            11.25,
+            8.0,
+            12.25,
+            10.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "tufo2",
+      "from": [
+        3,
+        -2,
+        11
+      ],
+      "to": [
+        11,
+        2,
+        11
+      ],
+      "rotation": {
+        "origin": [
+          7,
+          0,
+          11
+        ],
+        "axis": "y",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.25,
+            8.0,
+            13.25,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            13.25,
+            8.0,
+            14.25,
+            10.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "tufo3",
+      "from": [
+        6,
+        -2,
+        5
+      ],
+      "to": [
+        13,
+        2,
+        5
+      ],
+      "rotation": {
+        "origin": [
+          9.5,
+          0,
+          5
+        ],
+        "axis": "y",
+        "angle": 45.0
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            16.0,
+            8.0,
+            15.125,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            15.125,
+            8.0,
+            16.0,
+            10.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

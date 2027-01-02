@@ -25,7 +25,7 @@ def construir() -> Obra:
     o = Obra("rancho_das_canoas")
     L = no_lugar(o, piso=62)
     L.vestir(o, -14, 24, -16, 18)
-    nt.chao(o, nt.faixa([(2, 4), (4, 0), (9, -4)], 8.0, o), [("gravel", 5), ("coarse_dirt", 3), ("grass_block", 3)], "praia", 2.8)
+    nt.chao(o, nt.faixa([(2, 4), (4, 0), (9, -4)], 8.0, o), [("gravel", 5), ("packed_mud", 3), ("grass_block", 3)], "praia", 2.8)
 
     def canoa(x, z, dx, dz, looks):
         """A canoa virada, um desenho por bloco, a popa para o outro lado: um bordo no barranco e o outro no cavalete. No pé de cascalho e depois em toras inteiras lia como disco."""

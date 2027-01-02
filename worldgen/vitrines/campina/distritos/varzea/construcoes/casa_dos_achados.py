@@ -245,20 +245,12 @@ def construir() -> Obra:
     for x, y, l, c in ((-3, 11, 3, 0), (-2, 9, 0, 1), (1, 11, 6, 0), (2, 9, 2, 0)):          # no canto da rua
         pende(x, y, C[2] - 1, l, c, "north", pau=True)
 
-    # ================================================================ o terreiro: entra-se pela porta que o rio trouxe, e que não é de casa nenhuma
+    # ================================================================ o terreiro: entra-se pelo degrau do oeste, com a luz ao lado
     fora = {(x, z) for x in range(-11, B[0] + 1) for z in range(-3, 6)
             if ((x + 5.5) / 5.6) ** 2 + ((z - 1) / 4.3) ** 2 + 0.35 * (o.ruido("terreiro", x, z, 2.2) - 0.5) < 1 and (x, z) not in {(B[0], B[2]), (B[0], B[3])}}
     patamar(o, fora, 0, topo=lambda x, y, z: S("oldstories:archipelago_plank") if o.ruido("deque", x * 0.3, z, 1.4) < 0.45 else S("spruce_planks"), arrimo=pedra, enchimento=S("dirt"))
     PX = min(x for x, z in fora if z == 0)
-    for y in (1, 2, 3):                                                                      # veio com um pedaço da parede dela
-        o.por(PX, y, -1, enx)
-        if y < 3:
-            o.por(PX, y, 1, enx)
-    o.por(PX, 3, 1, S("dark_oak_slab", type="bottom", waterlogged=False))
-    o.por(PX, 3, 0, S("stripped_dark_oak_log", axis="z"))
-    for y, hh in ((1, "lower"), (2, "upper")):
-        o.por(PX, y, 0, S("warped_door", facing="east", half=hh, hinge="right", open=False, powered=False))
-    o.por(PX, 4, 0, S("lantern", hanging=False, waterlogged=False))
+    o.por(PX + 1, 1, 2, papel("candeia", face="floor", facing="west", look=2))
     escada_de_terreno(o, PX, 0, "west", 0, material="spruce", soleira=True)
     # a mesa de secar ao sol, e a pilha do que ainda não tem etiqueta
     o.por(-8, 1, 3, papel("mesa", facing="north", part="single"))
@@ -270,7 +262,7 @@ def construir() -> Obra:
     o.por(-8, 1, -2, papel("barril", face="lying", facing="west"))
     o.por(-6, 1, 4, papel("cesto", face="floor", look="roupa"))
     o.posto("vaelis", -7, 1, 1, "west")
-    o.nota("o terreiro (a céu aberto): a porta sem casa é a entrada; ao lado, a pilha do que ainda não tem etiqueta e a mesa de secar ao sol")
+    o.nota("o terreiro (a céu aberto): o degrau do oeste é a entrada; ao lado, a pilha do que ainda não tem etiqueta e a mesa de secar ao sol")
     o.nota("a gralha que rouba etiquetas é mob: pendência")
     o.so_de_ver(-5, P2, -6, 4, P2 + 1, -4, "a cimalha do armário: sobe-se nela pela encosta, e dali não se vai a lugar nenhum")
     o.so_de_ver(3, P2, -3, 4, P2 + 1, 5, "a aba de trás, no nível da encosta")
@@ -289,6 +281,6 @@ def construir() -> Obra:
     dg.mato_no_pe(o, [(x, z) for x in range(A[0], A[1] + 2) for z in (A[3] + 1, A[3] + 2)], 0.3)
     arrematar(o, guarda="spruce_fence")
     rejunte(o)
-    for y in range(o.g(4, 0) + 1, 5):                                                        # a fresta entre o beiral de trás e o barranco
-        o.por(4, y, 0, S("dirt") if y < 4 else S("grass_block", snowy=False), so_vazio=True)
+    for y in range(o.g(4, 0) + 1, 4):                                                        # a fresta entre o beiral de trás e o barranco
+        o.por(4, y, 0, S("dirt") if y < 3 else S("moss_block"), so_vazio=True)
     return o

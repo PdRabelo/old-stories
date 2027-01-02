@@ -214,7 +214,7 @@ def meia_agua(o: Obra, a_alto, a_baixo, b0, b1, meio_alto: int, material="spruce
 
 def chamine(o: Obra, x0, x1, z0, z1, y0, y_topo, material, estreita=None, fumaca=True):
     """Chaminé de alvenaria. estreita=(x0, x1, z0, z1, y): a partir de y a seção vira a caixa menor, com ombros de
-    escada na mudança. No topo, uma fogueira escondida faz a fumaça (como no jogo de verdade)."""
+    escada na mudança. No topo, um chapéu da forja por boca (`chimney_pot`) solta a fumaça: a fogueira escondida aparecia de perto."""
     m = material
     for y in range(y0, y_topo + 1):
         cx0, cx1, cz0, cz1 = (x0, x1, z0, z1)
@@ -230,8 +230,7 @@ def chamine(o: Obra, x0, x1, z0, z1, y0, y_topo, material, estreita=None, fumaca
                 f = "east" if x < ex0 else "west" if x > ex1 else "south" if z < ez0 else "north"
                 o.por(x, ey, z, S("stone_brick_stairs", facing=f, half="bottom", shape="straight", waterlogged=False))
     cx0, cx1, cz0, cz1 = estreita[:4] if estreita else (x0, x1, z0, z1)
-    # coroa: um anel de pedra em volta das duas últimas fiadas, com mísula de escada embaixo. Fecha os lados da
-    # fogueira (numa seção de 2 x 2 ela ficaria à mostra) e dá o remate que a chaminé tem de longe.
+    # coroa: um anel de pedra em volta das duas últimas fiadas, com mísula de escada embaixo: é o remate que a chaminé tem de longe.
     for x in range(cx0 - 1, cx1 + 2):
         for z in range(cz0 - 1, cz1 + 2):
             if cx0 <= x <= cx1 and cz0 <= z <= cz1:
@@ -244,27 +243,31 @@ def chamine(o: Obra, x0, x1, z0, z1, y0, y_topo, material, estreita=None, fumaca
                 o.por(x, y_topo - 1, z, S("stone_brick_stairs", facing=f, half="top", shape="straight",
                                           waterlogged=False))
             o.por(x, y_topo, z, m(x, y_topo, z) if callable(m) else m)
-    # boca: o miolo do topo fica oco com a fogueira um bloco abaixo; a borda ganha um anel de laje
-    if fumaca:                                                    # a fogueira fica funda: de fora só a fumaça
-        cx, cz = cx0, cz0
-        o.ar(cx, y_topo, cz)
-        o.por(cx, y_topo - 1, cz, S("campfire", lit=True, facing="south", signal_fire=True, waterlogged=False))
+    # a borda ganha um anel de laje, e cada boca o seu chapéu, um diferente do outro
     for x in range(cx0 - 1, cx1 + 2):
         for z in range(cz0 - 1, cz1 + 2):
-            if fumaca and (x, z) == (cx0, cz0):
+            if fumaca and cx0 <= x <= cx1 and cz0 <= z <= cz1 and (x + z - cx0 - cz0) % 2 == 0:
+                o.por(x, y_topo + 1, z, m(x, y_topo + 1, z) if callable(m) else m)          # um bloco acima do anel: o chapéu é mais largo que a boca
+                o.por(x, y_topo + 2, z, chapeu_de_chamine(o, x, y_topo, z))
                 continue
             borda = not (cx0 <= x <= cx1 and cz0 <= z <= cz1)
             o.por(x, y_topo + 1, z, S("stone_brick_slab", type="bottom", waterlogged=False) if borda
                   else S("stone_brick_wall"))
 
 
-def cano(o: Obra, x, z, y0, y_topo, material="cobblestone_wall"):
-    """Chaminé fina, de casa pequena: um cano de um bloco com o fumo saindo entre quatro abas."""
-    for y in range(y0, y_topo + 1):
+def chapeu_de_chamine(o: Obra, x, y, z, look=None):
+    """O remate de uma boca de chaminé, sorteado pela obra; duas bocas vizinhas nunca saem iguais."""
+    k = int(o.acaso("chapeu", 0, y, 0) * 5) if look is None else look
+    return papel("chapeu_chamine", face="floor", facing=("north", "east", "south", "west")[int(o.acaso("vira", x, y, z) * 4)], look=k if look is not None else (k + x + z) % 5)
+
+
+def cano(o: Obra, x, z, y0, y_topo, material="cobblestone_wall", look=None):
+    """Chaminé fina, de casa pequena: um cano de um bloco, a pedra que fecha a boca e o chapéu em cima. Já foi fogueira entre quatro alçapões, e de perto se via a
+    fogueira (vistoria de 2027-01-02)."""
+    for y in range(y0, y_topo):
         o.por(x, y, z, S(material))
-    o.por(x, y_topo + 1, z, S("campfire", lit=True, facing="south", signal_fire=True, waterlogged=False))
-    for lado, (dx, dz) in DIRS.items():
-        o.por(x + dx, y_topo + 1, z + dz, S("spruce_trapdoor", facing=lado, half="bottom", open=True, powered=False, waterlogged=False))
+    o.por(x, y_topo, z, S(material.replace("_wall", "")))
+    o.por(x, y_topo + 1, z, chapeu_de_chamine(o, x, y_topo, z, look))
 
 
 # ================================================================== escada interna
@@ -295,14 +298,15 @@ def escada_reta(o: Obra, x, y, z, sobe: str, degraus: int | None = None, materia
 # ================================================================== acabamento
 
 CONECTADOS_FACING = ("wooden_railing", "tavern_table", "tavern_bench", "weapon_rack",
-                     "bottle_shelf", "forge_hearth")
+                     "bottle_shelf", "forge_hearth", "fishing_net")
 
 
 def acabar(o: Obra) -> dict:
     """As partes das peças conectadas (como o Connecting.refresh do mod) e as formas vanilla (escadas, cercas,
     vidraças, muros). Devolve os blocos sem o ar."""
+    from ..juntas import parte_de, tipos
     b = o.b
-    novos = {}
+    novos, feitio = {}, tipos()
     for (x, y, z), s in b.items():
         curto = s.name.split(":")[1]
         if not s.name.startswith("oldstories:"):
@@ -331,13 +335,32 @@ def acabar(o: Obra) -> dict:
             preso = curto == "willow_rope" and n is not None and n.get("face") == "ceiling"      # a corda de um bloco só vai até o que pende
             novos[(x, y, z)] = s.with_(part="middle" if cima and baixo else "base" if cima or preso and not baixo
                                        else "top" if baixo else "single")
+        elif s.get("part") is not None and feitio.get(s.name) == "pillar":           # as outras colunas da forja: vara, estaca, alga, coluna imperial
+            novos[(x, y, z)] = s.with_(part=parte_de(_igual(b, (x, y - 1, z), s, ()), _igual(b, (x, y + 1, z), s, ()), "pillar"))
+        elif s.get("part") is not None and feitio.get(s.name) == "beam":
+            d = (1, 0) if s.get("axis") == "x" else (0, 1)
+            novos[(x, y, z)] = s.with_(part=parte_de(_igual(b, (x - d[0], y, z - d[1]), s, ("axis",)),
+                                                     _igual(b, (x + d[0], y, z + d[1]), s, ("axis",)), "beam"))
     b.update(novos)
+    _portas(b)
     _balcoes(b)
     sem_ar = {p: s for p, s in b.items() if s.name != "minecraft:air"}
     shapes.solve(sem_ar)
     for p, s in sem_ar.items():
         b[p] = s
     return sem_ar
+
+
+def _portas(b):
+    """Porta dupla: a dobradiça vai nos batentes, e as folhas abrem do meio para fora, como o jogo faz quando alguém põe a segunda ao lado da primeira."""
+    for (x, y, z), s in list(b.items()):
+        if not s.name.endswith("_door"):
+            continue
+        dx, dz = DIRS[HORARIO[s.get("facing")]]                # a da direita de quem entra
+        q, antes = (x + dx, y, z + dz), b.get((x - dx, y, z - dz))
+        v = b.get(q)
+        if v is not None and v.name == s.name and v.get("facing") == s.get("facing") and (antes is None or antes.name != s.name):
+            b[x, y, z], b[q] = s.with_(hinge="left"), v.with_(hinge="right")
 
 
 _OPOSTA = {"north": "south", "south": "north", "east": "west", "west": "east"}

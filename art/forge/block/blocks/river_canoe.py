@@ -7,7 +7,8 @@ enrolada. Na tábua pintada da borda há um risco para cada noite em que a lante
 Peças ao longo do eixo, cada uma num bloco, a proa para a `facing` (o casco tem 28 px de boca e passa do bloco dos lados):
   look 0  proa    ocupa o bloco dela e o da frente       look 3  meio com a manta e as botas no banco
   look 1  meio com cavernas e corda enrolada             look 4  meio com os remos deitados
-  look 2  meio com o banco                               look 5  popa: ponha com a `facing` da proa, ocupa o de trás
+  look 2  meio com o banco                               look 5  popa: a mesma ponta virada, ponha com a `facing` CONTRÁRIA à da proa
+  look 6  a frente comida: as fiadas acabam em lasca, cada uma num ponto, com os dentes que ficaram (no lugar da proa)
 A canoa do Vau: 0, 1, 3, 4, 2, 5 = oito blocos da ponta da proa à ponta da popa.
 y = 0 é o bloco acima da água; a água para em -1,78, então o assoalho vai em 0 e o casco desce até -6.
 """
@@ -21,8 +22,8 @@ from forge.core import Paint
 from forge.elements import surface
 
 META = dict(name="Canoa do Rio", name_en="River Canoe", kind="shape", faces=["floor"], k=2, on_water=True, sound="wood",
-            looks=["proa", "cavernas", "banco", "manta", "remos", "popa"], collision=True, quantize="lab", max_colors=48, texture=256,
-            look_box={i: (0, 0, 0, 16, 1, 16) for i in range(6)},
+            looks=["proa", "cavernas", "banco", "manta", "remos", "popa", "mordida"], collision=True, quantize="lab", max_colors=48, texture=256,
+            look_box={i: (0, 0, 0, 16, 1, 16) for i in range(7)},
             desc="Uma canoa de tábuas trincadas, com a proa em broto de samambaia. Está sempre pronta para sair.")
 
 HULL = [(46, 36, 28), (74, 57, 43), (104, 81, 60), (134, 107, 80), (164, 137, 106)]
@@ -99,6 +100,36 @@ def floor(m, z0, z1, half=8.0, name="assoalho"):
         a = -half + w * i
         m.box("root", f"{name}{i}", (a, -1.0, z0), (a + w, 0.0 if i % 2 else -0.5 + 0.5 * (i == 2), z1),
               grain(INNER, "z", (0.94, 1.02, 0.98, 0.9)[i], seed=i + 3))
+
+
+# onde cada fiada acaba na canoa mordida (px do começo do bloco para a frente), de baixo para cima: o arco da boca que a fechou
+BITE = {1: (4.0, 1.0, -2.0, -6.5), -1: (5.5, 3.5, 0.5, -1.5)}
+TOOTH = [(150, 138, 112), (190, 178, 148), (222, 212, 184), (240, 234, 212)]
+
+
+def bitten(m):
+    """A ponta que não voltou: o casco acaba em arco, tábua por tábua, com lascas compridas e dois dentes ainda cravados."""
+    for s, lado in ((1, "e"), (-1, "w")):
+        for i, (xo, y0, y1) in enumerate(STRAKES):
+            z0 = BITE[s][i]
+            a, b = sorted((s * (xo - THICK), s * xo))
+            tinta = painted(tally=s, seed=18) if i == 3 else grain(HULL, "z", (0.86, 1.0, 0.92)[i], seed=i)
+            m.box("root", f"fiada_{lado}{i}", (a, y0, z0), (b, y1, 8), tinta)
+            for k, (fa, fb, comp) in enumerate(((0.0, 0.34, 3.0), (0.34, 0.67, 1.0), (0.67, 1.0, 4.5))):       # a lasca: a madeira clara de dentro
+                comp = comp if (i + k + (s > 0)) % 2 else round(comp * 1.1) / 2
+                ya, yb = (round((y0 + (y1 - y0) * f) * 2) / 2 for f in (fa, fb))
+                m.box("root", f"lasca_{lado}{i}{k}", (a + 0.25, ya, z0 - comp), (b - 0.25, yb, z0), grain(INNER, "z", 1.12, seed=i + k))
+        a, b = sorted((s * 11.0, s * 14.0))
+        z0 = BITE[s][3] + 2.5
+        m.box("root", f"borda_{lado}", (a, 10.0, z0), (b, 10.0 + RAIL_H, 8), grain(RAIL, "z", 1.05))
+    m.box("root", "fundo", (-7, -6, 2.5), (7, -5, 8), grain(HULL, "z", 0.8))
+    for i, z0 in enumerate((4.0, 1.0, 2.5, 5.5)):
+        m.box("root", f"assoalho{i}", (-8 + 4 * i, -1.0, z0), (-4 + 4 * i, 0.0 if i % 2 else -0.5 + 0.5 * (i == 2), 8), grain(INNER, "z", (0.94, 1.02, 0.98, 0.9)[i], seed=i + 3))
+    rib(m, 6.5, "caverna")
+    dente = surface("plain", TOOTH)
+    for k, (x, y, z, comp) in enumerate(((13.0, 7.0, -3.0, 5.0), (-13.0, 3.5, 2.5, 4.0), (-4.0, 0.0, 3.5, 3.5))):
+        m.box("root", f"dente{k}_raiz", (x - 1.0, y, z - 1.0), (x + 1.0, y + 1.5, z + 1.0), dente)
+        m.box("root", f"dente{k}_ponta", (x - 0.5, y + 1.5, z - 0.5), (x + 0.5, y + comp, z + 0.5), dente)
 
 
 def rib(m, z, name):
@@ -219,7 +250,10 @@ SPIN = 1.0                                       # sinal conferido no cartão: a
 
 
 def model(m, face, look):
-    nights = {0: 9, 4: 6, 3: 3, 1: 0, 2: 18, 5: 18}[look]
+    nights = {0: 9, 4: 6, 3: 3, 1: 0, 2: 18, 5: 18, 6: 18}[look]
+    if look == 6:
+        bitten(m)
+        return
     if look in (0, 5):
         bow(m, popa=look == 5, nights=nights)
         rib(m, 6.5, "caverna")

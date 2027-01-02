@@ -92,9 +92,7 @@ def construir() -> Obra:
         lado = (1 if d in ("west", "north") else -1)
         k = max(k for k in range(0, 7) if o.cheio(dx * k + (lado if dz else 0), y, dz * k + (lado if dx else 0)))
         q = dx * k + (lado if dz else 0), dz * k + (lado if dx else 0)
-        o.por(q[0], y, q[1], S("campfire", lit=True, facing=d, signal_fire=False, waterlogged=False))
-        o.ar(q[0], y + 1, q[1])
-        o.por(q[0] + dx, y, q[1] + dz, S("jungle_trapdoor", facing=d, half="bottom", open=True, powered=False, waterlogged=False))
+        o.por(q[0] + dx, y, q[1] + dz, papel("respiro", face="wall", facing=d, look=("varas", "ripas", "calco")[y % 3]))
 
     # a boca: quatro esteios, a fumaça no meio, e o chapéu que não deixa chover no peixe
     cx, cz = (round(v) for v in centro(BOCA))
@@ -102,7 +100,8 @@ def construir() -> Obra:
         for dz in (-1, 1):
             for y in range(BOCA - 1, BOCA + 2):
                 o.por(cx + dx, y, cz + dz, S("dark_oak_fence", waterlogged=False) if y >= BOCA else S("dark_oak_planks"))
-    o.por(cx, BOCA - 1, cz, S("campfire", lit=True, facing="south", signal_fire=True, waterlogged=False))
+    o.por(cx, BOCA - 1, cz, S("dark_oak_planks"))
+    o.por(cx, BOCA, cz, papel("respiro", face="floor", facing="south", look="varas"))
     for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         o.por(cx + dx, BOCA - 1, cz + dz, S("dark_oak_planks"))
         o.por(cx + dx, BOCA, cz + dz, S("dark_oak_trapdoor", facing={(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}[dx, dz], half="bottom", open=True, powered=False, waterlogged=False))

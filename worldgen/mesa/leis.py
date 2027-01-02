@@ -9,7 +9,8 @@ rochas, árvores, folhas, cenas, obras e o que foi feito à mão, na ordem em qu
   existe no jogo, e a peça posta dentro d'água não abre uma bolsa de ar em volta dela;
 - **apoio**: tudo encosta em algo que encosta no chão. O encosto é o das formas de verdade, em pixels, e não o de blocos
   vizinhos: um vaso em cima de uma folha de 1,5 px está no ar;
-- **vão**: entre dois pisos feitos por gente não há buraco em que se cai.
+- **vão**: entre dois pisos feitos por gente não há buraco em que se cai;
+- **ponta, emenda, par, cerca, barranco e fogo**: as leis da junta (juntas.py), em que cada bloco está certo e o erro é o encontro.
 
 Cada infração sai com quem, onde e o quê. A lei não tem número para afinar por lugar: o que vale para o Vau vale para a
 capital. A exceção é de um objeto, com motivo, na ficha dele (`aceita: {lei: motivo}`), e aparece no relatório.
@@ -21,15 +22,17 @@ import re
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass, field
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
 from osw.build.template import State
 
+from .juntas import LEIS_DA_JUNTA, Juntas
 from .obra.inspetor import LAVOURA, PLANTAS, Formas, curto, flutuantes, nao_piso, passavel
 from .terreno import gigantes, plantas as forja
 
-LEIS = ("posse", "inteireza", "apoio", "vao")
+LEIS = ("posse", "inteireza", "apoio", "vao", *LEIS_DA_JUNTA)
 AR = {"air", "cave_air", "void_air", "structure_void"}
 CORTINA = {f"oldstories:{n}" for n in ("willow_curtain", "hanging_root", "hanging_pitcher", "hanging_moss")}        # o que a árvore deixa cair: cede para a casa
 BOIA = {forja.FOLHA} | {n if ":" in n else f"minecraft:{n}" for n in flutuantes()}
@@ -83,7 +86,10 @@ def _roda_na_parede(s: State, d: tuple) -> bool:
         "north": (0, 0, 1), "south": (0, 0, -1), "east": (-1, 0, 0), "west": (1, 0, 0)}[p["facing"]]
 
 
-class Juiz:
+CHAO_NU = {"grass_block", "dirt", "coarse_dirt", "podzol", "moss_block", "stone", "andesite", "tuff", "mossy_cobblestone", "gravel", "sand", "mud", "clay"}
+
+
+class Juiz(Juntas):
     def __init__(self, lg: Lugar, formas: Formas | None = None):
         self.lg = lg
         self.f = formas or Formas(_recursos())
@@ -139,6 +145,11 @@ class Juiz:
                 continue                        # um terceiro ainda passou por cima: conta com ele
             if perdeu.startswith("arvore:") and curto(antes) in CORTINA:
                 continue                        # o fio de folha que encosta no telhado para ali
+            if perdeu.startswith("arvore:") and ficou.startswith("arvore:") and curto(agora) in CORTINA:
+                continue                        # duas copas que se encostam: a folha de uma cede à cortina da outra
+            if curto(agora) in AR and not perdeu.startswith(("arvore:", "folha:", "rocha:", "fundo_", "queda_")) and self.f.caixas(antes) and curto(antes) not in PLANTAS:
+                grupos[perdeu, ficou].append((p, antes, agora))
+                continue                        # o ar que uma obra abriu comeu o bloco de outra: o poste do varal, 2027-01-02
             if _emenda(antes) and (_emenda(agora) or not self.peca(agora)):
                 continue                        # a cerca que encontra o muro, o muro que entra na parede
             if self.peca(antes) or (self.peca(agora) and curto(antes) not in AR and self.f.caixas(antes)
@@ -196,7 +207,7 @@ class Juiz:
     def apoio(self) -> list[Infracao]:
         b, chao, dono = self.lg.b, self.lg.chao, self.lg.dono
         presos, fila = set(), deque()
-        corpo = {p for p in dono if curto(b[p]) not in AR and curto(b[p]) != "light" and self.f.caixas(b[p])}
+        corpo = {p for p in dono if curto(b[p]) not in AR and curto(b[p]) not in ("light", "oldstories:waterfall_veil") and self.f.caixas(b[p])}     # o véu se prende na água que cai
         agua = {p for p, s in b.items() if s.name == "minecraft:water"}
         for p in corpo:
             s = b[p]
@@ -237,7 +248,7 @@ class Juiz:
         """(de quem é o piso da beira, as células na altura dele) de cada buraco."""
         dono = self.lg.dono
         pisos = self._andaveis()
-        natural = ("arvore:", "folha:", "rocha:")
+        natural = ("arvore:", "folha:", "rocha:", "fundo_", "queda_")
         de_quem = lambda p: dono.get(p, "")
         buracos = {}
         for (x, z), ys in pisos.items():
@@ -261,9 +272,43 @@ class Juiz:
             cerca = {(x + dx, z + dz) for x, z in colunas for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))} - colunas
             entra = sum(any(abs(k - y) <= 1 for k in pisos.get(q, ())) for q in cerca) / len(cerca)
             fecha = sum(not self._cai(*q, y) for q in cerca) / len(cerca)
+            nicho = self._nicho(colunas, y, pisos)
+            if all(q in nicho or self._rego(*q, y, pisos) for q in colunas):
+                continue
             if entra >= 0.5 and fecha >= 0.75 and not any(self._desce(*q, y) for q in colunas):
                 out.append((buracos[g[0]], g))
         return out
+
+    def _rego(self, x, z, y, pisos) -> bool:
+        """Ali não é buraco, é água: o riacho que a obra pôs para correr, ou a beira rasa do rio, em que se molha o pé e se sai."""
+        for k in range(y, y - 4, -1):
+            s = self.lg.b.get((x, k, z))
+            if s is not None and s.name == "minecraft:water":
+                if (x, k, z) in self.lg.dono:
+                    return any((v := self.lg.b.get((x + i, k + h, z + j))) is not None and v.name == s.name for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)) for h in (0, -1))
+                return not self._vazio((x, k - 1, z)) and any(h <= k for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)) for h in pisos.get((x + i, z + j), ()))      # a margem está no nível da água
+        return False
+
+    def _nicho(self, colunas, y, pisos) -> set:
+        """As colunas que são recorte do próprio chão: o fundo é terra ou pedra, e dali se sai andando, um passo por vez, para fora do buraco. Duas colunas fundas lado a
+        lado não servem de saída uma para a outra."""
+        fundo = {}
+        for x, z in colunas:
+            f = next((k for k in range(y, y - 5, -1) if not self._vazio((x, k, z))), None)
+            if f is not None and curto(self.lg.b[x, f, z]) in CHAO_NU:
+                fundo[x, z] = f
+        lados = ((1, 0), (-1, 0), (0, 1), (0, -1))
+        sai = {(x, z) for (x, z), f in fundo.items()
+               if any(k in (f, f + 1) for i, j in lados if (x + i, z + j) not in colunas for k in pisos.get((x + i, z + j), ()))}
+        fila = list(sai)
+        while fila:
+            x, z = fila.pop()
+            for i, j in lados:
+                q = (x + i, z + j)
+                if q in fundo and q not in sai and fundo[x, z] - fundo[q] in (0, 1):
+                    sai.add(q)
+                    fila.append(q)
+        return sai
 
     def _andaveis(self) -> dict:
         """{(x, z): {y do piso}} aonde se chega do terreno subindo ou descendo um bloco por passo."""
@@ -295,6 +340,8 @@ class Juiz:
         return False
 
     def _pisa(self, p) -> bool:
+        if not self._vazio((p[0], p[1] + 1, p[2])):
+            return False                        # quase tudo cai aqui: o que está enterrado
         s = self.lg.b[p]
         c = curto(s)
         if c in AR or passavel(c) or nao_piso(c, s):
@@ -303,7 +350,7 @@ class Juiz:
             return False                        # alçapão aberto é uma lâmina em pé: não se anda na borda dele
         if all((q := self.lg.b.get((p[0], p[1] + k, p[2]))) is not None and q.name == "minecraft:water" for k in (1, 2)):
             return False                        # debaixo d'água não se anda
-        return all(self._vazio((p[0], p[1] + k, p[2])) for k in (1, 2))
+        return self._vazio((p[0], p[1] + 2, p[2]))
 
     def _vazio(self, p) -> bool:
         s = self.lg.b.get(p)
@@ -461,12 +508,44 @@ def das_especies(arv, so=("inteireza", "apoio")) -> list[Infracao]:
     return out
 
 
-def conferir(v, montagem, so=LEIS) -> list[Infracao]:
-    """O mundo montado inteiro: em volta de tudo o que alguém pôs, e uma vez cada molde do mato sorteado."""
-    out = das_especies(montagem[1]) if montagem[1] is not None else []
+_NO_PROCESSO: dict = {}                         # a montagem que este processo já leu do disco
+
+
+def _parte(pasta: str, quando: float, caixa, lei: str) -> list[Infracao]:
+    """Uma lei de um recorte, noutro processo, na montagem guardada. caixa None: os moldes do mato."""
+    from .dados import carregar
+    from .terreno import guardado
+    if _NO_PROCESSO.get("quando") != (pasta, quando):
+        v = carregar(Path(pasta))
+        _NO_PROCESSO.update(quando=(pasta, quando), v=v, montagem=guardado.carregar(v.id)[:3])
+    v, montagem = _NO_PROCESSO["v"], _NO_PROCESSO["montagem"]
+    return das_especies(montagem[1]) if caixa is None else do_recorte(v, montagem, caixa, (lei,))
+
+
+def _lado_a_lado(v, montagem, so, processos: int = 6):
+    """{None ou caixa: [infrações]}. As leis não se falam: cada uma corre no seu processo. Só vale para a montagem que está guardada no disco."""
+    from concurrent.futures import ProcessPoolExecutor
+    from .terreno import guardado
+    quando = guardado.quando(v.id)
+    tarefas = [(caixa, lei) for caixa in recortes(v, montagem) for lei in so]
+    area = lambda t: (t[0][2] - t[0][0]) * (t[0][3] - t[0][1])
+    with ProcessPoolExecutor(processos) as ex:
+        fut = [(t[0], ex.submit(_parte, str(v.pasta), quando, *t)) for t in sorted(tarefas, key=area, reverse=True)]
+        moldes = ex.submit(_parte, str(v.pasta), quando, None, "")
+        out = {None: moldes.result()}
+        for caixa, f in fut:
+            out.setdefault(caixa, []).extend(f.result())
+    return out
+
+
+def conferir(v, montagem, so=LEIS, guardada: bool = False) -> list[Infracao]:
+    """O mundo montado inteiro: em volta de tudo o que alguém pôs, e uma vez cada molde do mato sorteado. `guardada`: a montagem é a que está no
+    disco, e as leis podem correr lado a lado."""
+    prontas = _lado_a_lado(v, montagem, so) if guardada and montagem[1] is not None else None
+    out = prontas[None] if prontas is not None else das_especies(montagem[1]) if montagem[1] is not None else []
     moldes = {i.quem.split(":")[1].split("/")[0] for i in out}
     for caixa in recortes(v, montagem):
-        for i in do_recorte(v, montagem, caixa, so):
+        for i in prontas[caixa] if prontas is not None else do_recorte(v, montagem, caixa, so):
             quem = i.quem.split(":")[-1].split("/")
             if i.lei in ("apoio", "inteireza") and len(quem) == 2 and moldes and _molde(montagem[1], quem[1]) in moldes:
                 continue                        # já saiu uma vez, no molde
@@ -500,5 +579,5 @@ def rodar(v, a) -> int:
         return 1
     *montagem, meta = guardado.carregar(v.id)
     print(f"montagem de {meta['quando']}")
-    r = conferir(v, montagem) if not a.caixa else do_recorte(v, montagem, tuple(a.caixa))
+    r = conferir(v, montagem, guardada=True) if not a.caixa else do_recorte(v, montagem, tuple(a.caixa))
     return 2 if imprimir(r, a.limite) else 0

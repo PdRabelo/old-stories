@@ -148,6 +148,7 @@ def test_varzea_nao_come_o_paredao():
 def test_cenario_da_queda():
     """O relevo que leva a queda: rocha mais alta que a água dos dois lados da boca, a frente limpa até o pé e
     patamares (não um muro só) entre a boca e o pé."""
+    from mesa.terreno import regras_agua
     from mesa.terreno.agua import aplicar
     from mesa.terreno.relevo import Contexto
     g = campo.Grade.blocos(0, 0, 200, 200)
@@ -161,7 +162,8 @@ def test_cenario_da_queda():
     L = r.nivel[iq]
     for lado in (-1, 1):                                  # os ombros, logo ao lado da boca
         assert h2[z - 2:z + 2, x + lado * 9 - 3:x + lado * 9 + 3].max() - 1 > L + 1.5
-    pe = h2[z + 4:z + 10, x - 2:x + 3]                    # no vão, à frente, nada segura a água no alto
+    assert regras_agua.bocas(h2, ag) == []                # todo braço tem por onde cair
+    pe = h2[z + 15:z + 21, x - 2:x + 3]                   # adiante dos lances (até 13 de prateleira), a água já está no pé
     assert np.median(pe) - 1 < r.nivel[iq + 1] + 2
     lados = h2[z - 5:z + 45, x + 8:x + 20] - 1            # as bancadas: alturas intermediárias de verdade
     meio = (lados > r.nivel[iq + 1] + alt * 0.25) & (lados < L - alt * 0.25)

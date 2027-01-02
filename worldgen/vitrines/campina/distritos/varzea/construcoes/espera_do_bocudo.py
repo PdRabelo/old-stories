@@ -61,10 +61,10 @@ def construir() -> Obra:
     o.por(0, 1, -4, papel("cesto", face="floor", look="peixe"))
     o.por(0, 1, -7, papel("rolo_corda", face="floor", facing="south", look="dois"))
     o.por(1, 1, -7, papel("rede_monte", face="floor", facing="south", look=2))
-    for k in range(1, 6):                                                                    # a canoa que voltou sem proa, na água do pouso
-        o.por(-11, 1, -8 + k, papel("canoa", face="floor", facing="south" if k == 5 else "north", look=k))
+    for k, look in enumerate((6, 2, 4, 1, 5)):                                               # a canoa que voltou sem proa: a frente acaba na mordida, com os dentes que ficaram
+        o.por(-11, 1, -7 + k, papel("canoa", face="floor", facing="south" if look == 5 else "north", look=look))
     o.posto("kaelor_espera", 1, 1, -5, "east")
     o.chegada(1, 1, -4)                                                                      # a folha encosta no estrado, no mesmo nível
-    o.nota("a espera (a céu aberto): em cima da folha da curandeira; a canoa ao lado do passo perdeu a proa")
+    o.nota("a espera (a céu aberto): em cima da folha da curandeira; a canoa ao lado do passo voltou mordida, com dois dentes cravados")
     rejunte(o)
     return o

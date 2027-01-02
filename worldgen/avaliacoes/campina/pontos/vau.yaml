@@ -1,15 +1,33 @@
-# O conceito do Vau, do que mais importa para o que menos importa, e o caminho de quem acorda na curandeira.
+# O conceito do Vau, do que mais importa para o que menos importa, e o caminho de quem acorda na rede da corrente.
 percurso:
+  - {id: acordar, linha: [[960, 1957], [958, 1961], [951, 1961], [945, 1958], [940, 1959], [935, 1962], [928, 1969], [928, 1981]]}       # da rede à trilha da curandeira
   - {id: chegada, linha: ia0003}
   - {id: ilha, nado: true, linha: [[950, 1988], [949, 1983], [955, 1979], [964, 1976], [978, 1977], [992, 1978], [1011, 1982], [1014, 1990]]}   # a nado, por baixo do arco
   - {id: folhas, linha: [[964, 2009], [968, 2018], [972, 2028], [987, 2028], [1006, 2037], [1017, 2040], [1031, 2040], [1043, 2040], [1060, 2042]]}
   - {id: mercado, linha: [[1060, 2042], [1043, 2040], [1031, 2040], [1024, 2047], [1024, 2062], [1014, 2064], [1024, 2062], [1024, 2047], [1031, 2040], [1043, 2040], [1060, 2042]]}
   - {id: rua, linha: ia0001, inverte: true}
-  - {id: saida, linha: [[1070, 1990], [1092, 1987], [1104, 1985]]}          # a estrada da capital passa na porta do defumadouro
+  - {id: saida, linha: [[1070, 1990], [1092, 1987], [1104, 1985], [1118, 1980], [1134, 1966]]}          # a estrada da capital passa na porta do defumadouro
 densidade:
   regua: [1010, 1976, 1036, 2004]       # o centro da ilha: a densidade que o usuário pediu para o resto (2027-01-01)
   caixa: [884, 1888, 1148, 2116]
 pontos:
+  # a primeira imagem do servidor: acorda-se na rede, e os quatro daqui estão no quadro
+  - id: rede_da_corrente
+    papel: destino
+    camadas: [lote_ia0013_rede_da_corrente]
+    faz: acorda na rede, lê na corda o que vinha com ele e acha o nó vazio
+  - id: berco_das_folhas
+    papel: marco
+    camadas: [lote_ia0013_berco_das_folhas]
+    faz: sobe de tanque em tanque e vê de onde vêm as folhas em que a vila anda
+  - id: cais_do_ar
+    papel: marco
+    camadas: [lote_ia0013_cais_do_ar]
+    faz: passa por baixo na estrada da capital, sobe pelo morro e vê a vila do cais que o rio deixou no alto
+  - id: boca_do_bocudo
+    papel: achado
+    camadas: [lote_ia0013_boca_do_bocudo]
+    faz: entra a nado no arco e procura, no poço, o pedaço de rede que não está lá
   - id: arvore_dos_achados
     papel: marco
     camadas: [arvore:salgueiro_dos_achados]
@@ -66,7 +84,7 @@ pontos:
   - id: casa_da_curandeira
     papel: destino
     camadas: [lote_ia0013_casa_da_curandeira]
-    faz: acorda numa das três camas de caixote, cura e aprende erva
+    faz: cura, aprende erva e vê de quem são as três camas de caixote
   - id: cordoaria
     papel: destino
     camadas: [lote_ia0013_cordoaria]

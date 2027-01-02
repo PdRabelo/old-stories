@@ -8,6 +8,8 @@ Coordenadas: x leste, z sul (para o barranco), y=0 o nível do remanso (62). A t
 
 from __future__ import annotations
 
+import math
+
 from mesa.obra import natureza as nt
 from mesa.obra.encaixe import rejunte
 from mesa.obra.kit import Obra, S, papel
@@ -99,6 +101,14 @@ def construir() -> Obra:
     por(-7, -4, S("spruce_log", axis="y"))
     por(3, -6, papel("cesto", face="floor", look="fundo"))
     por(0, -5, papel("galho", face="floor", facing="north", look=2))
+    postos = []                                                                              # os caracóis que moram no lado úmido: é por eles que se acha a passagem de noite
+    for x, y, z in sorted((p for p, s in o.b.items() if s.name.endswith(("_log", "_wood")) and -9 <= p[2] <= 8 and 2 <= p[1] - passa <= 8), key=lambda p: o.acaso("caracol", *p)):
+        for f, i in (("west", -1), ("east", 1)):
+            c = (x + i, y, z)
+            if len(postos) < 7 and c not in o.b and not o.cheio(*c) and y > o.g(x + i, z) + 1 and all(math.dist(c, q) > 3.2 for q in postos):
+                o.por(*c, papel("caracol", face="wall", facing=f, look=(1, 0, 2, 3)[len(postos) % 4]))
+                postos.append(c)
+                break
     o.nota("o tronco (a céu aberto): a trilha passa por baixo; a lenha é do defumadouro")
     rejunte(o)
     return o

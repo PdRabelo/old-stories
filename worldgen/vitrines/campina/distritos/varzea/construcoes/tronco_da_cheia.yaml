@@ -9,3 +9,5 @@ ligacoes: []
 posicao: {x: 1014, z: 2100}
 rotacao: 0
 solitaria: true        # ninguém mora
+aceita:
+  barranco: 'é o rasgo que o tronco abriu na encosta ao descer: a terra nua é a prova de que ele caiu dali'

@@ -33,7 +33,7 @@ from . import gigantes
 from .campo import Grade, dentro
 
 RAIZ = 3                 # o tronco desce 3 blocos no chão (encosta não deixa vão)
-GERADORES = ("galhada", "gigante", "carvalho", "betula", "macieira", "salgueiro", "salgueiro_gigante")
+GERADORES = ("galhada", "gigante", "carvalho", "betula", "macieira", "salgueiro", "salgueiro_gigante", "torta")
 
 
 def _folha(nome):
@@ -295,6 +295,9 @@ def galhada(sp: dict, rng: Rng) -> Template:
 
 
 def _gerar(sp: dict, rng: Rng) -> Template:
+    if sp["gerador"] == "torta":
+        from .tortas import torta
+        return torta(sp, rng)
     return {"carvalho": carvalho, "betula": betula, "macieira": macieira, "salgueiro": salgueiro,
             "gigante": gigante, "galhada": galhada}[sp["gerador"]](sp, rng)
 
@@ -335,6 +338,10 @@ def checar(veg: dict) -> list[str]:
         if sp.get("gerador") not in GERADORES:
             erros.append(f"arvores.yaml: espécie '{k}' com gerador '{sp.get('gerador')}' "
                          f"(use {', '.join(GERADORES)})")
+        elif sp["gerador"] == "torta":
+            from .tortas import JEITOS
+            if sp.get("jeito") not in JEITOS:
+                erros.append(f"arvores.yaml: espécie '{k}' com jeito '{sp.get('jeito')}' (use {', '.join(JEITOS)})")
         elif sp["gerador"] in ("galhada", "gigante", "salgueiro_gigante"):
             if not sp.get("base") and not (sp.get("log") and sp.get("leaves")):
                 erros.append(f"arvores.yaml: espécie '{k}' sem log/leaves (ou base)")
@@ -357,6 +364,15 @@ def checar(veg: dict) -> list[str]:
 
 
 # ------------------------------------------------------------------ plantio
+
+SOBRA = 0.3             # quanto sobra do peso de uma silhueta para cada árvore dela que já passou da cota em volta
+
+
+def silhueta(sp: dict) -> str:
+    """O que faz duas árvores iguais de longe: o gerador, o jeito, a casca, a folha e se ela chora ou floresce. Carvalho e carvalho jovem são a mesma (largura e altura
+    iguais, 1,1); a bétula (0,6, casca branca) e o salgueiro (1,5, com cortina) não, embora saiam do mesmo gerador."""
+    return ":".join(str(sp.get(k, "")) for k in ("gerador", "jeito", "log", "leaves", "flor")) + (":chora" if sp.get("cortina") or sp.get("choro") else "")
+
 
 @dataclass
 class Plantada:
@@ -387,6 +403,7 @@ class _Plantio:
         self.maior = 0.0                 # a maior distância pedida por um tronco já plantado
         self.out = Arvores()
         self.var = {}
+        self.pes: dict[tuple[str, int], list] = {}
         self.rente: dict[tuple[int, int, int], str] = {}      # o que as plantas sob medida já ocupam rente à água -> bloco
         praia = chao.tipos.index("praia") if "praia" in chao.tipos else -1
         self.proibido = chao.molhado | chao.ingreme | (chao.tipo == praia)
@@ -437,6 +454,31 @@ class _Plantio:
             if 0 <= q[0] < self.tx and 0 <= q[2] < self.tz and 0 <= q[1] - self.c.agua[q[2], q[0]] <= 3:
                 self.rente[q] = s.name
 
+    def vizinhas(self, x, z, raio: float, quantas: int) -> list:
+        """As árvores já plantadas mais próximas, da mais perto à mais longe (nenúfar não conta)."""
+        perto = [(math.hypot(a.x - x, a.z - z), i, a) for i, a in enumerate(self.out.plantadas) if abs(a.x - x) <= raio and abs(a.z - z) <= raio
+                 and not a.especie.startswith("nenufar_")]
+        return [a for d, _, a in sorted(perto)[:quantas] if d <= raio]
+
+    def sortear(self, especies, x, z, rng: Rng) -> str:
+        """Uma espécie pelo peso, sem deixar passar da conta a silhueta que já encheu o lugar: cada árvore a mais do que o peso dela pedia, entre as doze em volta, vale
+        `SOBRA`. Sorteio sem memória junta dez iguais por azar, e a mata com seis espécies na ficha lia como uma só (90% num raio de 48, 2027-01-02)."""
+        total = sum(float(w) for _, w in especies)
+        em_volta = [silhueta(self.sps.get(a.especie) or {"gerador": a.especie}) for a in self.vizinhas(x, z, 48, 12)]          # a feita sob medida tem nome próprio
+        cota: dict[str, float] = {}
+        for s, w in especies:
+            k = silhueta(self.sps[s])
+            cota[k] = cota.get(k, 0.0) + float(w) / total * (len(em_volta) + 1)
+        return rng.weighted([(s, float(w) * SOBRA ** max(0.0, em_volta.count(k) - cota[k])) for s, w in especies for k in [silhueta(self.sps[s])]])
+
+    def no_ar(self, sid, v, x, z, y) -> int:
+        """Quantos blocos de ar ficam debaixo do pé mais solto do molde: o tronco tombado que pousa longe da raiz cai num barranco e fica com a ponta no ar."""
+        if (sid, v) not in self.pes:
+            tora = {p for p, s in self.variantes(sid)[v].blocks.items() if s.name.endswith(("_log", "_wood"))}
+            self.pes[sid, v] = [(i, h, j) for i, h, j in tora if h <= 0 and max(abs(i), abs(j)) > 2
+                                and not any((i + a, h - 1, j + b) in tora for a in (-1, 0, 1) for b in (-1, 0, 1))]
+        return max((y + h - int(self.c.y[z + j, x + i]) for i, h, j in self.pes[sid, v]), default=0)
+
     def plantar(self, x, z, sid, grupo, rng: Rng, longe_da_agua=3, faixa_agua=None, tipos_chao=None,
                 declive=2):
         x, z = int(x), int(z)
@@ -462,7 +504,14 @@ class _Plantio:
             return False
         vs = self.variantes(sid)
         v = rng.int_between(0, len(vs) - 1)
-        self.out.plantadas.append(Plantada(x, z, int(y0.min()), sid, v, grupo))
+        usadas = {a.variante for a in self.vizinhas(x, z, 30, 6) if a.especie == sid}
+        while v in usadas and len(usadas) < len(vs):                    # o mesmo molde não aparece duas vezes no mesmo olhar
+            v = (v + 1) % len(vs)
+        y = int(y0.min())
+        v = next((k for n in range(len(vs)) for k in [(v + n) % len(vs)] if self.no_ar(sid, k, x, z, y) <= 1), None)
+        if v is None:                                                   # não há jeito de virar o molde que assente aqui
+            return False
+        self.out.plantadas.append(Plantada(x, z, y, sid, v, grupo))
         self.troncos.setdefault((x // self.cel, z // self.cel), []).append((x, z, dist))
         self.maior = max(self.maior, dist)
         return True
@@ -646,7 +695,7 @@ def plantar(chao, veg: dict, vitrine_id: str) -> Arvores:
             xi, zi = int(x), int(z)
             if not (0 <= xi < tx and 0 <= zi < tz) or not dentro_b[zi, xi] or not rng.chance(b.get("densidade", 0.7)):
                 continue
-            sid = rng.weighted([tuple(s) for s in b["especies"]])
+            sid = p.sortear(b["especies"], xi, zi, rng)
             conta(b["id"], p.plantar(xi, zi, sid, b["id"], rng, longe_da_agua=int(b.get("longe_da_agua", 3))))
 
     for b in cfg.get("beira_agua") or []:
@@ -656,7 +705,7 @@ def plantar(chao, veg: dict, vitrine_id: str) -> Arvores:
         for rng, x, z in celulas("beira/" + b["id"], x0, z0, x1, z1, e):
             if not rng.chance(b.get("densidade", 0.5)):
                 continue
-            sid = rng.weighted([tuple(s) for s in b["especies"]]) if b.get("especies") else b["especie"]
+            sid = p.sortear(b["especies"], x, z, rng) if b.get("especies") else b["especie"]
             # anda até 6 vezes procurando a faixa da margem dentro da célula
             for _ in range(6):
                 xi, zi = int(x), int(z)

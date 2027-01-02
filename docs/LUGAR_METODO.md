@@ -161,7 +161,7 @@ verde** na frente das casas, a terra crua em cada degrau do morro, a alavanca qu
 - **Cena de ofício tem bancada, ferramenta e sobra.** Só o objeto principal no gramado lê como estátua: falta onde se trabalha, com quê, e o que caiu no chão.
 - **O que não foi construído** (tronco caído, pedra, raiz, clareira, poço) sai de [`natureza.py`](../worldgen/mesa/obra/natureza.py), para não ganhar cara de caixa.
 
-## 7. Os dez defeitos, e o que hoje os pega
+## 7. Os defeitos que o usuário achou, e o que hoje os pega
 
 | O que o usuário viu | Causa | Onde foi consertado | O que pega na próxima |
 |---|---|---|---|
@@ -175,6 +175,35 @@ verde** na frente das casas, a terra crua em cada degrau do morro, a alavanca qu
 | Barco e cais feios | cena sem função nem projeto | três cenas novas | seção 6 e o olho; a variedade de material dá a pista |
 | Cais sem motivo, ilha colada | ninguém media a travessia | lago refeito, 21 blocos no ponto mais curto, ~30 desde a casa do barco | travessia |
 | Varal apagado | posição escolhida no olho | barco dos achados no meio da passagem | evidência |
+
+Da vistoria de 2027-01-02 (26 fotos, com o Vau já "pronto"):
+
+| O que o usuário viu | Causa | Onde foi consertado | O que pega na próxima |
+|---|---|---|---|
+| Varal sem um poste | a obra vizinha apagou o poste | a cena | `ponta`: fio estendido acaba em alguma coisa dos dois lados |
+| Plantação que termina num barranquinho de terra | canteiro cortado a prumo | talude na horta | `barranco`: terra posta em pé, nua, ou cubo solto |
+| Rede de um bloco na parede | largura um lê como fio | rede de duas ou mais | `rede` |
+| Moldura de porta sem casa | enfeite que só o autor entendia | tirada | `moldura`: dá-se a volta nela em dez passos |
+| Portas que abrem ao contrário | as duas folhas com a mesma dobradiça | `acabar` vira a folha sozinho | `par` |
+| Fogueira à vista na chaminé | fogueira é o único bloco do jogo que solta fumaça | dois blocos da forja, `chimney_pot` e `smoke_vent` | `fogo`: fogueira em cima de parede ou com o lado à mostra |
+| Cerca na varanda que não fecha a quina | pontas em diagonal | módulo da varanda | `cerca` (só a diagonal; cerca solta de propósito passa) |
+| Varetas que não se encaixam | vara sobre vara, cada uma com três pontas | `emenda` no gerador | `emenda`: pé embaixo, ponta em cima, meio no meio |
+| Escada do píer esburacada | o caminho do chão passou por baixo da obra | a cena | `vao`, agora também em degrau sobre água |
+| Vão entre a folha gigante e a tábua | a folha só encostava em outra folha | `pad.py` na forja | foto de perto; o recorte da folha não tem lei |
+| Clique no barco trocou as peças | atalho de criativo no bloco de vários desenhos | atalho tirado do Java | nenhuma: o desenho agora só muda com o Bastão de Depuração |
+| Estrada escura | flor luminosa a passo fixo | `terreno/luzes.py` | `BREU` em `mesa densidade` |
+| Cachoeira chapada | cada nível era um tanque de fontes | `obra/cascata.py`, `terreno/queda.py` | `CORTINA` |
+| Rio sem nada no fundo | só uma cena tinha fundo | `terreno/fundo.py` | `FUNDO` |
+| Mata de uma árvore só | um gerador de copa para tudo | `terreno/tortas.py` e os pesos do bosque | `IGUAL` |
+
+Os críticos cegos da mesma rodada acharam mais quatro, que a foto mostra e a conta não pegava:
+
+| O que o crítico viu | Causa | Onde foi consertado | O que pega na próxima |
+|---|---|---|---|
+| Grama verde no fundo do rio | a cena alarga a água em cima do gramado | a montagem troca sozinha (`encaixe.molhar`) | nada a pegar: não sai mais |
+| Tronco tombado com a ponta no ar | o molde é rígido e a raiz ficou na beira do barranco | `arvores.no_ar` vira o molde para onde ele assenta | o plantio recusa o ponto em que nenhum giro serve |
+| Favo de mel que lia como barra amarela | três versões coladas na parede (barra, disco, meia-lua), e a parede sempre virava "textura errada" | um ninho **solto** da parede, gota em gomos pendurada no beiço da rocha, com o bloco `wild_comb` e a fenda acesa | se críticos diferentes acham a mesma coisa duas voltas seguidas, muda a **forma**, não a cor nem o bloco |
+| A queda de cima escondida de quem chega pelo norte | a cena foi desenhada de uma vista só | o riacho cai para o lado da trilha | rascunho de **todas** as chegadas (`VISTAS`), nunca de uma |
 
 Na rua do Vau (2027-01-01) as leis acharam, antes de qualquer caminhada, um barco do mercado atravessado na popa do outro, 15 vãos de um bloco entre palha, raiz e cais, e a
 folha da praça que tinha sumido. Três coisas mudaram por causa disso:
@@ -198,7 +227,8 @@ todas as variantes do salgueiro antigo.
 3. **Pergunte de que classe ele é.** "Este vaso voa" é um caso; "nada fica sem apoio" é uma lei. Só a classe vira checagem.
 4. **Rode contra o que já foi aprovado** (`mesa --vitrine ensaio leis`, com 12 construções). Se acusar o que o usuário aprovou, ou a regra está errada ou há
    um defeito que ninguém tinha visto. Olhe antes de decidir qual.
-5. **Trave ou apague.** Regra que dá alarme falso ensina a ignorar todas.
+5. **Trave ou apague.** Regra que dá alarme falso ensina a ignorar todas. Na vistoria de 2027-01-02, a primeira versão das leis novas acusou 1.800 blocos; quase todos
+   eram a lei que não conhecia o rego, o nicho na rocha e a copa que encosta na copa. Sobraram 2, e os 2 eram defeito. Cada ressalva tem um teste com o caso bom e o ruim.
 
 ## 9. Para onde vai o tempo
 
@@ -226,6 +256,18 @@ compilar o laço que sobrou com Numba ([`mesa/compilado.py`](../worldgen/mesa/co
 cinco laços, umas 250 linhas). Portar para outra linguagem foi avaliado e descartado: o que resta está espalhado em Python miúdo, sem um laço
 que valha a reescrita, e custaria manter as regras em dois lugares. Toda otimização prova que a saída não mudou antes de entrar.
 
+**O que ele mostrou em 2027-01-01**, na rodada das dezessete cenas: 5 h 49 min, 33% agente (pensar 59 min, escrever 45, resumir 10) e **67% ferramenta**. Só o
+`mesa construir` levou 82 min: 35 voltas de 2 min 21 s, quase sempre para ver uma cena mudada. Depois vêm os scripts soltos de conferir (51 min), os subagentes (24),
+os testes (19), a folha de lote (10) e as fotos do jogo (10). Duas mudanças atacam isso:
+
+| | Antes | Depois | O que mudou |
+|---|---|---|---|
+| `mesa construir` com uma cena mudada | 2 min 21 s | 48 s com `--sem-regiao` | obra e relevo que não mudaram saem guardados (`obra/guardada.py`, `terreno/guarda.py`); a chave é o código que cada um usa mais o chão embaixo |
+| o mesmo, depois de mexer no motor das obras | 2 min 21 s | 3 a 4 min | tudo se refaz, e agora há fundo, luzes e leis a mais. Junte as mudanças de motor numa volta só |
+
+**Um laço por bloco não lê propriedade que refaz conta.** `c.molhado` compara o mapa inteiro a cada leitura; dentro do laço da trepadeira, levou a montagem de 49 s para
+607. Guarde em variável antes do laço. Montagem que passou do dobro do tempo de costume tem uma causa: procure na hora, pelos tempos que ela imprime.
+
 O que sobra de demorado é o agente, e o que o encurta é errar no passo barato: a conta antes da cena, a cena antes da montagem.
 
 ## 10. O que ainda falta
@@ -244,3 +286,71 @@ O que sobra de demorado é o agente, e o que o encurta é errar no passo barato:
   nossa bancada. Sem ele deu 27%, 25% e 36% (Minecraft). Antes de acreditar num número, tire da imagem o que não é a obra.
 - **A cor já tem uma conta, a luz não.** `mesa paleta --obra <id>` diz onde a troca de bloco desenha a forma e onde é remendo ([`MESA_OBRA.md`](MESA_OBRA.md),
   "Cor e textura"). Sol, sombra e shader só a foto mostra, e foi ela que achou o que a conta tinha dado como pouco.
+
+## 11. Água
+
+"Você não faz a menor ideia de como trabalhar com água" (2027-01-02). Cada nível era um tanque de fontes: a água não corria, a queda era uma folha reta e a pedra em volta estava
+seca. O que se mediu no mapa do Wynncraft e em cachoeira de verdade, e que hoje está no código:
+
+- **A queda é estreita.** De 3 a 6 de largura para 20 a 60 de altura. Passou de um terço da altura, lê como cortina. A nossa tinha 40 de largura por 10 de altura.
+- **O rio largo cai em braços**, com costela de rocha entre eles, cada um de uma altura e de uma largura, o maior fora do meio (`queda.lances`). O desenho da boca é medido antes de valer: todo braço tem de ter por onde cair (`queda._sai`); braço represado na beira é desenhado de novo, até oito vezes, e no fim a boca cai inteira.
+- **A queda alta quebra em prateleira**, e cada lance sai um pouco para o lado do de cima (`cascata.prateleiras`).
+- **No pé há poço**, três vezes mais largo que a queda, e a água sai dele por uma boca só.
+- **Nada parado por mais de sete blocos.** O que faz a água do jogo andar são os níveis 1 a 7: fonte só na cabeceira e no poço, e `correr_e_fechar` roda a água e tapa com pedra o que vazou.
+- **O poço fica à vista.** A água um bloco abaixo da trilha some atrás da beira para quem chega andando: o poço da fonte está na altura da grama.
+- **Queda que é marco acende** (`cascata.acender`): luz na pedra de trás, só onde a água cobre. Uma por vista; luz em toda queda não aponta para nada.
+- **A pedra molhada é verde**, e há véu, espuma e bruma (`cascata.vestir`; blocos `waterfall_veil`, `river_foam`, `fall_mist`).
+
+**Fundo.** A conta é uma janela de 9 por 9 com três ou mais de fundura: quantas colunas têm no leito alguma coisa que não é alga, e de quantos tipos. Em volta do barco elogiado,
+25% e 6 tipos. No resto do rio, 0%, e 81% das janelas vazias. Hoje, 16%, 4 tipos e 15% vazias. `FUNDO` avisa quando quase metade das janelas não tem nada: a clareira
+entre os canteiros é de propósito, e fundo cheio por igual é o mesmo erro do outro lado.
+
+## 12. O relevo de fantasia
+
+O relevo da Mesa é uma altura por coluna, e com ele só sai morro. Arco, arcada, gruta e pedra que avança pedem um corpo no espaço: [`formacao.py`](../worldgen/mesa/obra/formacao.py).
+
+1. **Forma grande primeiro**: três ou quatro corpos que se leem a 150 blocos. O ruído vem depois e é pequeno.
+2. **Vazio é forma.** O que faz fantasia é o buraco por onde se vê o outro lado: um vão de dez blocos ou mais por formação.
+3. **Altura desigual**: a maior passa da segunda em um terço, e nunca no meio.
+4. **Duas cores e um acento**, da pedra do lugar (`pele_de`), com verde só onde a terra segura.
+5. **A formação também é lugar.** O arco da estrada da capital tem um cais do Antigo Império pendurado: o rio já correu ali em cima. Sem isso é pedra bonita, e se passa reto.
+6. **Encontro com o chão.** Pedra que pousa na grama lê como coisa largada. `rejunte`, depois `sem_terra_nua`.
+
+**Árvore diferente** é o sal do bosque: um quinto ou um quarto das árvores (`tortas.py`: vento, palafita, candelabro, arco). `IGUAL` avisa quando sete de cada dez árvores em
+volta têm a mesma silhueta; carvalho e carvalho jovem contam como uma. A mata do norte reprovada tinha 86%.
+
+## 13. A noite
+
+Passo fixo põe lanterna embaixo de janela acesa e deixa o resto no breu. `vegetacao/luzes.yaml` diz quantos blocos de escuro cada trecho aguenta, e a conta vê tudo o que já brilha
+(casa, cena, planta) e completa só o que falta, nunca com a mesma peça duas vezes seguidas. A rua pede 7; a estrada da capital, 6; a trilha de quem volta sozinho, 12.
+**Estrada que não está na lista fica escura de propósito**: nem toda estrada é iluminada, e a escuridão é o que dá valor à luz.
+
+## 14. Repetição, e quando um bloco novo se justifica
+
+**Repetir** se mede de onde o jogador está: dentro de 22 blocos, quantas vezes aparece o mesmo assunto e que parte ele é de tudo que se vê. Sete vezes **e** três em cada dez é
+`REPETE`. As duas juntas, porque numa vila cheia sete lanternas são poucas. A matéria do lugar (capim, seixo, musgo) não conta: é para estar em toda parte.
+Um elogio do usuário não vira carimbo: a ideia boa entra uma vez, e o que se repete é o princípio dela.
+
+**Bloco novo** se forja quando uma destas é verdade:
+- o que existe só consegue **fingir**, e o fingimento aparece de perto (a fogueira que era chaminé);
+- a peça é o **centro** de uma cena, ou aparece em três lugares ou mais;
+- ela precisa **fazer** alguma coisa: luz, fumaça, balanço, som, viver dentro d'água.
+
+Nenhuma delas? Use o que há: `mesa blocos` mostra o que a forja já fez e nunca entrou em obra. Cor diferente de um bloco que existe não é bloco novo.
+Justificou, **um subagente sonnet forja no meio da obra** (`Agent`, em primeiro plano, um por bloco, vários na mesma mensagem), com a ficha, para que serve e a cor medida dos vizinhos.
+Quem pediu julga o resultado dentro da cena, ao lado dos outros blocos, e devolve quantas vezes precisar. Nesta rodada foram catorze, e a canoa partida voltou uma vez.
+
+## 15. A primeira imagem
+
+O ponto em que o jogador acorda vale mais do que qualquer outro: é a única vista que todo mundo tem, e ninguém escolhe para onde olhar. A rede da corrente teve dois lugares no mesmo
+dia. No primeiro, a cena era boa e a vista não tinha fim: rio aberto, sol na cara, e os dois críticos perguntaram para onde se vai. No segundo, a mesma cena, 24 blocos a leste e
+virada para o norte, tem a pedra furada com as quedas do outro lado da água. O que ficou:
+
+1. **Escolha o lugar pelo que se vê dele**, e só depois desenhe a cena. Três planos: o que se toca (a rede), o que conta a história (a corda com os pertences), e o destino, de 30 a 60
+   blocos, que ocupa um terço do quadro e tem movimento (água caindo).
+2. **O primeiro plano emoldura, não tapa.** Os paus da corda ficam fora da pedra que está atrás, e os pertences dos lados. Com a corda a 20 graus acima do olho, os dois críticos disseram que
+   ela cortava a montanha ao meio; a 30 graus, com o meio livre, ela é moldura.
+3. **A lei do lugar aparece sem texto.** No Vau, as plantas da água são do tamanho de casas: há duas flores gigantes entre a rede e a pedra.
+4. **Sol de lado.** Olhar para leste de manhã é olhar para o sol.
+5. **De noite é outra cena**: uma luz em cada ponta do que conta a história, e a água acesa entre o jogador e o destino.
+6. **A saída fica atrás ou ao lado, à vista quando ele se vira.** Ele olha primeiro, e anda depois.

@@ -58,8 +58,8 @@ as reprovadas tinham de 0 a 1,2, com vazios de 7. O telhado aprovado de menos co
 
 ## Bloco que falta
 
-Nunca se improvisa: `o.falta("cadeira de espaldar", x, y, z, "a cabeceira da mesa do abade")`. O lugar fica vazio e o pedido entra em `mesa faltas`. Não forje por
-conta própria no meio de uma obra. Com o id que o bloco vai ter e as propriedades (`o.falta("iron_safe", x, y, z, "o cofre", face="floor", facing="south")`), ele entra
+Nunca se improvisa: `o.falta("cadeira de espaldar", x, y, z, "a cabeceira da mesa do abade")`. O lugar fica vazio e o pedido entra em `mesa faltas`.
+Um subagente sonnet o forja no meio da obra, e quem pediu julga (quando se justifica: [`LUGAR_METODO.md`](LUGAR_METODO.md), seção 14). Com o id que o bloco vai ter e as propriedades (`o.falta("iron_safe", x, y, z, "o cofre", face="floor", facing="south")`), ele entra
 sozinho no dia em que a forja o instalar.
 
 ## O que cada ferramenta faz
@@ -74,6 +74,8 @@ sozinho no dia em que a forja o instalar.
 
 ## Lições
 
+- **Chaminé não é fogueira.** De lado, ou atrás de alçapão, ela se entrega. `chimney_pot` e `smoke_vent` soltam a fumaça e têm cara de chaminé; a lei `fogo` recusa a fogueira no telhado.
+- **As juntas têm leis próprias** (`mesa/juntas.py`: ponta, emenda, par, cerca, barranco, moldura, rede, fogo): uma obra pode estar inteira e a vizinha ter apagado o poste dela.
 - **A regra nova se prova com a casa sã e um defeito de cada vez.** Os testes acharam três furos que as obras reais escondiam: uma fileira de escadas contra a parede
   passava por escada de verdade (o alto da vizinha contava como destino), escada sob teto da mesma madeira passava por pé de pilastra, e a passagem entre dois
   cômodos não era vista por ser chão de um deles.

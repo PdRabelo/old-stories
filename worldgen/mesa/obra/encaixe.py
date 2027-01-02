@@ -159,12 +159,16 @@ def estacas(o: Obra, pontos, y_topo, material=None, ate=None):
 APAGA = ("candle", "campfire")                       # com água dentro, a chama morre: quem põe na água decide
 
 
+DENTRO_DAGUA = ("minecraft:water", "minecraft:kelp", "minecraft:kelp_plant", "minecraft:seagrass", "minecraft:tall_seagrass")
+RELVA = ("minecraft:grass_block", "minecraft:podzol", "minecraft:mycelium")
+
+
 def molhar(blocos: dict, agua) -> int:
     """Dá água às peças que não enchem o bloco e estão dentro d'água (`agua(p)`: ali, sem a obra, é água). Sem isto cada uma
-    abre uma bolha de ar. Fica seca a que tem ar da obra ao lado ou embaixo (o casco de um barco): molhada, ela vazaria."""
+    abre uma bolha de ar, e a grama fica verde no fundo do rio. Fica seca a que tem ar da obra ao lado ou embaixo (o casco de um barco): molhada, ela vazaria."""
     def tem_agua(q):
         s = blocos.get(q)
-        return agua(q) if s is None else s.name == "minecraft:water" or s.get("waterlogged") == "true"
+        return agua(q) if s is None else s.name in DENTRO_DAGUA or s.get("waterlogged") == "true"
     from .inspetor import _da_forja
     da_forja, muda = _da_forja("waterlog"), {}
     for p, s in blocos.items():
@@ -176,6 +180,10 @@ def molhar(blocos: dict, agua) -> int:
         seca = any((q := blocos.get(v)) is not None and q.name == AR and agua(v) for v in [*lados, (x, y - 1, z)])
         if not seca and any(tem_agua(v) for v in [*lados, (x, y + 1, z)]):
             muda[p] = s.with_(waterlogged=True)
+    for (x, y, z), s in blocos.items():                         # e a grama, que debaixo d'água não nasce: vira o barro do leito
+        if s.name in RELVA and y < 400 and tem_agua((x, y + 1, z)):
+            k = (x * 73856093 ^ y * 19349663 ^ z * 83492791) % 10
+            muda[x, y, z] = S("dirt" if k < 5 else "mud" if k < 8 else "gravel")
     blocos.update(muda)
     return len(muda)
 
@@ -188,7 +196,7 @@ def rejunte(o: Obra, ate: int = 2) -> int:
     feito = {(x, z) for (x, y, z), s in o.b.items() if s.name != AR}
     beira = {(x + i, z + k) for x, z in feito for i in range(-ate, ate + 1) for k in range(-ate, ate + 1)} - feito
     cheio = lambda x, y, z: (s := o.b.get((x, y, z))) is not None and is_full(s)
-    sobe = {}
+    sobe, parede = {}, {}
     for x, z in sorted(beira):
         g = o.g(x, z)
         for dx, dz in DIRS.values():
@@ -203,10 +211,20 @@ def rejunte(o: Obra, ate: int = 2) -> int:
             altos = [o.g(x - k * dx, z - k * dz) for k in range(1, ate + 1) if (x - k * dx, z - k * dz) not in feito]
             alvo = min(topo, max(altos, default=g))
             if alvo > sobe.get((x, z), g):
-                sobe[x, z] = alvo
+                sobe[x, z], parede[x, z] = alvo, w
+    for c in sorted(sobe):                                                   # com três lados abertos não se fecha vala nenhuma: sobra um cubo de terra encostado na parede. Um degrau a menos já basta
+        y = sobe[c]
+        if sum(not cheio(c[0] + i, y, c[1] + k) and y > o.g(c[0] + i, c[1] + k) and y > sobe.get((c[0] + i, c[1] + k), y - 1) for i, k in DIRS.values()) >= 3 and y > o.g(*c) + 1:
+            sobe[c] = y - 1
+    sobe = {c: y for c, y in sobe.items() if y > o.g(*c)}
+    fechado = lambda x, y, z: cheio(x, y, z) or y <= o.g(x, z) or y <= sobe.get((x, z), y - 1)
     for (x, z), alvo in sobe.items():
+        w = parede[x, z]
         for y in range(o.g(x, z) + 1, alvo + 1):
-            o.por(x, y, z, S("grass_block", snowy=False) if y == alvo else S("dirt"))
+            s = S("grass_block", snowy=False) if y == alvo else S("dirt")
+            if not all(fechado(x + i, y, z + k) for i, k in DIRS.values()):        # o lado que se vê continua a parede: terra nua em pé não se segura
+                s = next((v for h in (y, y - 1, y + 1) if (v := o.b.get((w[0], h, w[1]))) is not None and is_full(v)), s) if y < alvo or alvo - o.g(x, z) > 1 else s
+            o.por(x, y, z, s)
         o.chao[(x, z)] = alvo
     n = len(sobe) + buracos(o)
     vestir_quinas(o)
@@ -276,14 +294,35 @@ def buracos(o: Obra) -> int:
             for (x, z), y in cols.items():
                 beira = [(yy, curto(b[x + i, yy, z + j])) for i, j in DIRS.values() if (x + i, z + j) not in cols for yy in [next((h for h in (y, y - 1) if vale((x + i, h, z + j))), None)] if yy is not None]
                 topo = min((yy for yy, _ in beira), default=y)
-                pele = beira[0][1] if beira else "coarse_dirt"
+                aberto = lambda h: sum((s := o.b.get((x + i, h, z + j), o.terreno.get((x + i, h, z + j)))) is None or not is_full(s) and h > o.g(x + i, z + j) for i, j in DIRS.values())
+                if aberto(topo) >= 3:                               # com três lados abertos o que se fecha vira um cubo de terra em pé: um degrau mais baixo já não é buraco
+                    topo -= 1
+                pele, miolo = beira[0][1] if beira else "coarse_dirt", S("dirt")
+                if not beira:                                       # sem terra do lado, o que tapa é o material de quem cerca: terra em cima da palha era um cubo perdido
+                    volta = [s for h in (topo, topo - 1) for i, j in DIRS.values() if (x + i, z + j) not in cols and (s := b.get((x + i, h, z + j))) is not None and is_full(s)]
+                    if volta:
+                        miolo = max(volta, key=lambda s: (volta.count(s), s.name))
                 fundo = next((yy for yy in range(topo, topo - 6, -1) if (s := b.get((x, yy, z))) is not None and is_full(s)), None)
+                rocha = [q for i, j in DIRS.values() for h in (topo, topo - 1) if (q := (x + i, h, z + j)) in o.rochedo and o.cheio(*q)]
+                if rocha and not (beira and pele in ("grass_block", "moss_block") and topo - (fundo or -99) <= 2):        # fresta de pedra: cai-se nela e não se sai
+                    if fundo is None or topo - fundo > 2:
+                        fundo = max(fundo if fundo is not None else -99, topo - 3)
+                    pele_ = o.b[rocha[0]]
+                    for yy in range(fundo + 1, topo + 1):
+                        o.por(x, yy, z, pele_)
+                        o.rochedo.add((x, yy, z))
+                    for yy in (topo + 1, topo + 2):
+                        if not o.cheio(x, yy, z):
+                            o.ar(x, yy, z)
+                    o.chao[x, z] = max(topo, o.g(x, z))
+                    mudou += 1
+                    continue
                 if fundo is None:                                   # por baixo é vão livre (beiral, ponte): não é buraco de chão
                     continue
                 if not beira and topo - fundo > 2:                  # nenhuma terra do lado e fundura de telhado: a falha é da obra, e enchê-la daria um pilar de terra
                     continue
                 for yy in range(fundo + 1, topo + 1):
-                    o.por(x, yy, z, (S("grass_block", snowy=False) if pele == "grass_block" else S(pele)) if yy == topo else S("dirt"))
+                    o.por(x, yy, z, miolo if miolo.name != "minecraft:dirt" or yy < topo else S("grass_block", snowy=False) if pele == "grass_block" else S(pele))
                 for yy in (topo + 1, topo + 2):                     # o que crescia no fundo não fica enterrado nem boiando
                     if not o.cheio(x, yy, z):
                         o.ar(x, yy, z)

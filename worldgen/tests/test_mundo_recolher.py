@@ -50,6 +50,14 @@ def test_trava_e_copia(tmp_path):
     assert not regen.diario(s).exists()
 
 
+def test_descartar_repoe_tambem_onde_o_pacote_nao_mudou(tmp_path):
+    """Quem caminhou e mexeu numa região que o pacote não tocou: descartar a edição só vale se a região dela também sai."""
+    s = _save(tmp_path)
+    (s / "oldstories" / "worldgen" / "dirty.json").write_text('["r.0.0"]')
+    _anotar(s, "b 600 70 3")                               # r.1.0, fora da lista do que mudou
+    assert sorted(f.stem for f in regen.regen(s, descartar=True)) == ["r.0.0", "r.1.0"]
+
+
 def test_trava_so_olha_as_regioes_que_vao_sair(tmp_path):
     s = _save(tmp_path)
     (s / "oldstories" / "worldgen" / "dirty.json").write_text('["r.0.0"]')

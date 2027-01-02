@@ -3,6 +3,7 @@ package com.oldstories.registry;
 import com.oldstories.OldStories;
 import com.oldstories.block.AnimatedPieceBlockEntity;
 import com.oldstories.block.AnimatedShapeBlock;
+import com.oldstories.block.EmitterShapeBlock;
 import com.oldstories.block.SpinPieceBlockEntity;
 import com.oldstories.block.SpinShapeBlock;
 import com.oldstories.block.SwayShapeBlock;
@@ -47,6 +48,15 @@ public final class ModAnimatedPieces {
                     .of(SwayShapeBlock.SwayPieceBlockEntity::new, ModBlocks.all().stream()
                             .map(holder -> (Block) holder.get())
                             .filter(block -> block instanceof SwayShapeBlock)
+                            .toArray(Block[]::new))
+                    .build(null));
+
+    /** O das peças que soltam fumaça, bruma ou vaga-lume ({@link EmitterShapeBlock}). Não tem desenho próprio. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EmitterShapeBlock.EmitterPieceBlockEntity>> EMITTER_ENTITY =
+            BLOCK_ENTITIES.register("emitter_piece", () -> BlockEntityType.Builder
+                    .of(EmitterShapeBlock.EmitterPieceBlockEntity::new, ModBlocks.all().stream()
+                            .map(holder -> (Block) holder.get())
+                            .filter(block -> block instanceof EmitterShapeBlock)
                             .toArray(Block[]::new))
                     .build(null));
 }

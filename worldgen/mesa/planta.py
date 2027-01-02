@@ -43,7 +43,7 @@ def desenhar(v, montagem, caixa, destino, linhas=()) -> str:
 
     n = 0
     for nome, bl in camadas(v, montagem, (x0 - 48, z0 - 48, x1 + 48, z1 + 48)):
-        if nome.startswith(("arvore:", "folha:", "rocha:")):
+        if nome.startswith(("arvore:", "folha:", "rocha:", "fundo_", "queda_")):
             ve = {}
             for (x, h, z), s in bl.items():
                 if s.name == plantas.FOLHA:

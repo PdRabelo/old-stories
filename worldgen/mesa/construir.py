@@ -72,7 +72,7 @@ def relatorio(pl, destino: Path, exportou: bool, vitrine: str) -> str:
               "foge": [round(nl.foge[0], 2), round(nl.foge[1], 2)], "avisos": nl.avisos,
               "sugestao": nl.sugestao, "inspetor": nl.inspecao, "blocos": len(nl.blocos)} for nl in pl.obras]
     obras += [{"marca": f"lote {ol.lote}", "id": ol.id, "pos": list(ol.pos), "rot": ol.rot, "y0": ol.piso,
-               "foge": [0, 0], "avisos": [], "sugestao": None, "inspetor": ol.inspecao, "blocos": len(ol.blocos)}
+               "foge": [0, 0], "avisos": [], "sugestao": None, "inspetor": ol.inspecao, "blocos": len(ol.blocos), "postos": ol.postos}
               for ol in getattr(pl, "obras_lote", [])]
     rel = {"quando": time.strftime("%Y-%m-%d %H:%M"), "vitrine": vitrine, "exportou": exportou, "usadas": pl.usadas,
            "obras": obras, "pecas": [{"nome": p.nome, "blocos": len(p.blocos)} for p in pl.pecas],

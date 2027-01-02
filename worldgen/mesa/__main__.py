@@ -369,7 +369,7 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
             automatico(v, montagem=(*veg, pecas))
         if construir and not a.sem_marcas:       # antes das imagens, que demoram: o que trava sai logo
             from . import leis
-            travam = leis.imprimir(leis.conferir(v, (*veg, pecas)))
+            travam = leis.imprimir(leis.conferir(v, (*veg, pecas), guardada=True))
             obras = [(nl.id, x) for nl in [*pl.obras, *pl.obras_lote] for x in nl.inspecao] if pl is not None else []
             for quem, x in obras:
                 print(f"  INFRAÇÃO inspetor: {quem}: {x}")
@@ -1020,7 +1020,7 @@ def main(argv=None) -> int:
     p.add_argument("--save", help="outra pasta em run-server (padrão: o save do vitrine.yaml)")
     p.add_argument("--sem-exportar", action="store_true", help="não escreve no save")
     p.add_argument("--mesmo-assim", action="store_true", help="exporta com infração das leis do lugar (só para teste)")
-    p.add_argument("--sem-regiao", action="store_true", help="não redesenha o olho de região")
+    p.add_argument("--sem-regiao", action="store_true", help="volta curta, para quem está iterando: não redesenha os mapas da página (o `mesa run` cobra a volta inteira)")
     p.add_argument("--descartar-edicoes", action="store_true", help=descartar)
     sub.add_parser("postos", help="onde os NPCs ficam nas obras do último construir (vitrines/<v>/postos.json)")
     p = sub.add_parser("instalar", help="instala o pacote pendente do último construir (servidor desligado)")
@@ -1245,7 +1245,7 @@ def main(argv=None) -> int:
         return _recolher(a, v)
     if a.cmd == "construir":
         a.exportar = not a.sem_exportar
-        a.sem_imagens = False
+        a.sem_imagens = a.sem_regiao             # quem dispensa o olho de região quer a volta curta
         a.sem_vegetacao = False
         a.sem_marcas = False
         return _terreno(a, v, construir=True)

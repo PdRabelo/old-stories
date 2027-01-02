@@ -22,8 +22,8 @@ O arquivo do bloco define:
         plano em y = META["height"]; a beirada pode passar disso para cima, e o avesso se vê de dentro da água.
         Nada passa de x, z = +-8: a vizinha treme. A beirada pode descer até y = -2: a água de baixo para em -1,8 e, sem
         isso, a folha paira.
-        A caixa chamada `leaf` é o tampo (no item também) e perde as 4 faces de lado (a vizinha ou a beirada tapa): feche a borda com a
-        beirada.
+        A caixa chamada `leaf` é o tampo (no item também) e só guarda de lado a face que cai na divisa do bloco (é o que tapa o vão contra
+        tábua e pedra); as de dentro somem: feche a borda com a beirada.
     VEIN = dict(colors=[rgb do meio, rgb ao lado, ..., rgb da borda], glow=True)
         cor por distância à linha (a k=1: 1 texel por passo). len(colors) = meia largura em texels.
         Ou vein(name) -> imagem 32x32 RGBA, para desenhar à mão: o bloco ocupa os texels 8 a 23, norte em cima.
@@ -182,7 +182,9 @@ def build(name, mod):
         models[key] = info
         for el in info["model"]["elements"]:
             if el.get("name") == "leaf":
-                el["faces"] = {f: d for f, d in el["faces"].items() if f in ("up", "down")}
+                (x0, _, z0), (x1, _, z1) = el["from"], el["to"]        # de lado só fica a face na divisa do bloco: contra uma tábua, sem ela, via-se a água por baixo da folha
+                divisa = {"west": x0 <= 0, "east": x1 >= 16, "north": z0 <= 0, "south": z1 >= 16}
+                el["faces"] = {f: d for f, d in el["faces"].items() if divisa.get(f, True)}
         errors.extend(e for e in info["errors"] if "coplanares" not in e)        # refeito já sem os lados do tampo
         errors.extend(f"{mn}: faces coplanares sobrepostas {q} (z-fighting)"
                       for q in PC.coplanar(info["model"]["elements"]))

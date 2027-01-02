@@ -4,7 +4,7 @@ O fundo do lugar é quase preto para o ícone saltar; dourado aceso só quer diz
 from __future__ import annotations
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from .pintura import *  # noqa: F401,F403
 from .pintura import Peca, borda, imagem, relevo
@@ -118,6 +118,35 @@ def moldurinha(cor):
     s[b == 1] = cor[1]
     s[(b == 1) & (x + y < t)] = cor[0]
     return Peca(imagem(s), 3)
+
+
+def vitais():
+    """Medalhão do nível e três sulcos na mesma guarda de aço."""
+    im = Image.new("RGBA", (216, 54))
+    d = ImageDraw.Draw(im)
+    for i, cor in enumerate((NOITE, ACO[4], ACO[2], ACO[1])):
+        d.polygon([(23, 1 + i), (207 - i, 1 + i), (215 - i, 9 + i), (215 - i, 38 - i),
+                   (201 - i, 52 - i), (23, 52 - i)], fill=cor)
+    d.line((34, 3, 205, 3), fill=BRASS[3])
+    d.line((34, 50, 200, 50), fill=BRASS[2])
+    for y, w, h in ((6, 162, 14), (24, 162, 14), (42, 150, 5)):
+        d.rectangle((45, y - 1, 46 + w, y + h + 1), fill=ACO[2])
+        d.rectangle((45, y - 1, 46 + w, y + h), fill=NOITE)
+        d.rectangle((46, y + 2, 45 + w, y + h - 1), fill=(35, 30, 40))
+    for x, y in ((211, 13), (211, 31), (201, 44)):
+        d.polygon([(x, y - 2), (x + 2, y), (x, y + 2), (x - 2, y)], fill=BRASS[2])
+        d.point((x, y - 1), fill=BRASS[4])
+    for i, cor in enumerate((NOITE, BRASS[2], BRASS[4], BRASS[1], NOITE, ACO[3], ACO[1], NOITE)):
+        d.polygon([(23, i), (46 - i, 20), (46 - i, 32), (23, 53 - i), (i, 32), (i, 20)], fill=cor)
+    for y, sign in ((6, 1), (47, -1)):
+        for i in range(5):
+            d.line((19 + i, y, 23, y + sign * (4 - i), 27 - i, y), fill=BRASS[4 - i])
+        d.line((23, y + sign * 6, 23, y + sign * 9), fill=BRASS[3])
+    xp = Image.new("RGBA", (8, 5))
+    pen = ImageDraw.Draw(xp)
+    for y, cor in enumerate(("#bcffe7", "#61d8b8", "#34b397", "#228479", "#155359")):
+        pen.line((0, y, 7, y), fill=cor)
+    return {"vitais": Peca(im), "experiencia": Peca(xp, repete=True)}
 
 
 def barras():
@@ -249,6 +278,7 @@ def pecas():
            "estado_ruim": moldurinha((VIDA[4], VIDA[2]))}
     out.update(veus())
     out.update(barras())
+    out.update(vitais())
     out.update(arco())
     out.update(alvos())
     out.update(amolar())

@@ -359,16 +359,16 @@ Fotos do jogo: [luta](referencias/interface/jogo/luta.png), [Mago](referencias/i
 | Onde | O que mostra |
 |---|---|
 | Embaixo da mira | o arco do fôlego, só quando não está cheio, e vermelho quando não dá para esquivar; a barra do que está em curso (conjurar, segurar, beber); a tecla de usar com o verbo ("F Falar") |
-| Em cima da placa | a vida, com o rastro do que acabou de perder e o escudo continuando a vida; à direita o que a classe gasta, mana ou fôlego; em cima da vida, os estados do próprio jogador, com moldura vermelha nos ruins e o tempo escorrendo |
+| Canto superior esquerdo | nível no medalhão, vida com rastro de dano e escudo, mana ou fôlego e uma faixa verde de experiência. Abaixo ficam os estados com duração e o ar debaixo d’água |
 | A placa | 9 casas no Guerreiro, 10 no Mago; recarga em número grande, brilho quando volta, cargas em pinos na lateral |
 | Ao lado | o cinto, com a recarga da poção em segundos |
 | Beiradas da tela | vermelhas abaixo de 35% da vida, mais fortes quanto menos resta |
 | No alvo | o estado se lê no corpo (tabela abaixo); nenhum ícone emoldurado em cima dele |
 
-- **Saiu da luta:** nível, experiência e pontos. Fora de luta por 10 s e com ponto para gastar, aparece a tecla do caderno com um lacre.
+- Fora de luta por 10 s e com ponto para gastar, aparece a tecla do caderno com um lacre.
 - **Construindo ou na oficina** a mesma placa mostra os nove lugares da mão. A hotbar do Minecraft só existe no criativo.
 - **Missões** no canto direito, na letra do caderno; somem enquanto há um chefe na tela. O aluguel da forja e o painel da oficina ganharam o mesmo metal.
-- O chat fica em cima das barras. Os recados do jogo ("sem mana", "precisa de uma picareta") e o nome do item que vem à mão (só fora da luta) têm
+- O chat fica acima da placa e da oficina. Os recados do jogo ("sem mana", "precisa de uma picareta") e o nome do item que vem à mão (só fora da luta) têm
   cada um a sua linha no meio, na nossa letra.
 
 **Os estados no corpo do mob** ([foto](referencias/interface/jogo/estados.png)). A primeira versão da T5 punha os ícones em cima do mob, cada um na sua
@@ -389,14 +389,14 @@ moldura; o usuário achou horrível, e com razão: o corpo já contava quase tud
 **Como foi feito**
 - `HudSheet` é a folha de 960x540 presa ao alto, ao meio ou ao pé da janela, na mesma escala inteira do caderno: a escala de interface do Minecraft não
   muda o tamanho da HUD.
-- `SkillBarHud` (placa, casas, cinto), `StatsHud` (vida, gasto, estados, ar, beiradas), `AimHud` (o que fica embaixo da mira), `UsePrompt` (o verbo),
+- `SkillBarHud` (placa, casas, cinto), `StatsHud` (vida, gasto, nível, experiência, estados, ar, beiradas), `AimHud` (o que fica embaixo da mira), `UsePrompt` (o verbo),
   `NoticeHud` (o recado e o nome do item).
 - A barra da direita é escolhida pelo que as skills da barra gastam: nenhuma classe está escrita no código.
 - O medidor de golpe do Minecraft embaixo da mira foi desligado: ele media a espada do jogo, não a nossa.
 - **Prova:** `python -m forge lab foto hud,hud_mago`.
 
 **Ainda não**
-- Sangrando não tem ícone: no próprio jogador ele aparece no corpo, não na fila de estados em cima da vida.
+- Sangrando não tem ícone: no próprio jogador ele aparece no corpo, não na fila de estados abaixo da vida.
 
 ### T6. As outras telas (2026-12-30)
 Fotos do jogo: [skills](referencias/interface/jogo/skills.png), [diário](referencias/interface/jogo/diario.png), [contrato](referencias/interface/jogo/contrato.png), [ofícios](referencias/interface/jogo/oficios.png),

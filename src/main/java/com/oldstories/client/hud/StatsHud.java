@@ -32,11 +32,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 
-/**
- * O corpo do jogador em cima da barra (docs/INTERFACE_COMBATE.md 6): a vida, com o rastro do que acabou de perder e o escudo; à
- * direita, o que a classe gasta (mana ou fôlego); em cima, os estados dele e o ar debaixo d'água. Nível, experiência e pontos moram no
- * caderno.
- */
+/** Vida, recurso da classe, nível e experiência no canto superior esquerdo. */
 public final class StatsHud {
     private StatsHud() {}
 
@@ -52,6 +48,9 @@ public final class StatsHud {
     private static final float TRAIL_WAIT = 12F, TRAIL_MIN = 0.008F, TRAIL_EASE = 0.14F;
     /** Quanto a barra anda por tick em direção ao valor. */
     private static final float EASE = 0.45F;
+
+    // Dimensões dos sulcos na peça luta/vitais.
+    private static final int BAR_WIDTH = 162, BAR_HEIGHT = 14, XP_WIDTH = 150;
 
     private static LocalPlayer owner;
     private static double last;
@@ -136,44 +135,47 @@ public final class StatsHud {
         }
         follow(mc, mc.level.getGameTime() + delta.getGameTimeDeltaPartialTick(false));
         LocalPlayer player = mc.player;
-        int[] at = InterfaceLayout.ints("luta.barras");           // y, altura, recuo da placa, vão entre as duas
-        SkillBarHud.Plate plate = SkillBarHud.plate();
-        int width = (plate.width() - 2 * at[2] - at[3]) / 2;
-        int left = plate.x() + at[2];
-        int right = left + width + at[3];
-
-        HudSheet.push(g, HudSheet.BOTTOM);
-        life(g, player, left, at[0], width, at[1]);
+        int[] at = InterfaceLayout.ints("luta.barras");
+        int left = HudSheet.left() + at[0], top = at[1];
+        int x = left + 46;
+        HudSheet.push(g, HudSheet.TOP);
+        InterfaceArt.sprite(g, "luta/vitais", left, top);
+        life(g, player, x, top + 6);
         boolean mana = usesMana();
         float value = mana ? ClientStatsCache.mana() : ClientStatsCache.stamina();
         float max = mana ? ClientStatsCache.maxMana() : ClientStatsCache.maxStamina();
-        bar(g, right, at[0], width, at[1], resource, mana ? "mana" : "folego", true);
-        tip(g, right + width - 4, at[0]);
-        number(g, (int) value + " / " + Math.round(max), right + width / 2, at[0]);
-        air(g, player, right, width);
-        int top = statuses(g, mc, player, left) ? InterfaceLayout.number("luta.estados") : at[0] - 4;
+        InterfaceArt.sprite(g, mana ? "luta/barra_mana" : "luta/barra_folego", x, top + 24,
+                Math.round(BAR_WIDTH * resource), BAR_HEIGHT);
+        number(g, (int) value + " / " + Math.round(max), x + BAR_WIDTH / 2, top + 24);
+        if (ClientStatsCache.hasData()) {
+            int next = ClientStatsCache.xpToNextLevel();
+            float progress = next > 0 ? ratio(ClientStatsCache.xp(), next) : 1F;
+            InterfaceArt.sprite(g, "luta/experiencia", x, top + 42, Math.round(XP_WIDTH * progress), 5);
+            InterfaceArt.outlinedSign(g, Integer.toString(ClientStatsCache.level()), left + 23, top + 23,
+                    InterfaceArt.BRASS, InterfaceArt.NIGHT, 1, Align.CENTER);
+        }
+        air(g, player, left, 216);
+        statuses(g, mc, player, left);
         g.pose().popPose();
 
-        int reserved = HudSheet.toGui(HudSheet.HEIGHT - top) + 3;  // as mensagens do jogo e o coração da montaria sobem
+        int reserved = HudSheet.toGui(HudSheet.HEIGHT - InterfaceLayout.number("luta.placa") + 8);
         mc.gui.leftHeight = Math.max(mc.gui.leftHeight, reserved);
         mc.gui.rightHeight = Math.max(mc.gui.rightHeight, reserved);
     }
 
-    private static void life(GuiGraphics g, LocalPlayer player, int x, int y, int w, int h) {
-        bar(g, x, y, w, h, health, "vida", false);
-        int inner = w - 6;
-        int full = Math.round(inner * health);
-        InterfaceArt.sprite(g, "luta/barra_rastro", x + 3 + full, y + 3, Math.round(inner * trail) - full, h - 6);
+    private static void life(GuiGraphics g, LocalPlayer player, int x, int y) {
+        int full = Math.round(BAR_WIDTH * health);
+        InterfaceArt.sprite(g, "luta/barra_vida", x, y, full, BAR_HEIGHT);
+        InterfaceArt.sprite(g, "luta/barra_rastro", x + full, y, Math.round(BAR_WIDTH * trail) - full, BAR_HEIGHT);
         float shield = ClientSkillState.shield();
         if (shield > 0) {
-            // o escudo continua a vida; o que passaria do fim da barra volta por cima dela
-            int more = Math.max(2, Math.round(inner * ratio(shield, player.getMaxHealth())));
-            InterfaceArt.sprite(g, "luta/barra_escudo", x + 3 + Math.min(full, inner - more), y + 3, more, h - 6);
-            InterfaceArt.outlinedSign(g, "+" + (int) Math.ceil(shield), x + w - 7, y + 6, 0xFFDCECF2, InterfaceArt.NIGHT, 1, Align.RIGHT);
+            int more = Math.max(2, Math.round(BAR_WIDTH * ratio(shield, player.getMaxHealth())));
+            InterfaceArt.sprite(g, "luta/barra_escudo", x + Math.min(full, BAR_WIDTH - more), y, more, BAR_HEIGHT);
+            InterfaceArt.outlinedSign(g, "+" + (int) Math.ceil(shield), x + BAR_WIDTH - 3, y + 3,
+                    0xFFDCECF2, InterfaceArt.NIGHT, 1, Align.RIGHT);
         }
-        tip(g, x - 6, y);
         int max = Math.round(player.getMaxHealth());
-        number(g, Math.min(max, (int) Math.ceil(player.getHealth())) + " / " + max, x + w / 2, y);
+        number(g, Math.min(max, (int) Math.ceil(player.getHealth())) + " / " + max, x + BAR_WIDTH / 2, y);
     }
 
     /** A calha de aço com {@code fill} dela cheia; {@code mirrored} enche da direita para a esquerda. */
@@ -183,12 +185,8 @@ public final class StatsHud {
         InterfaceArt.sprite(g, "luta/barra_" + color, mirrored ? x + w - 3 - full : x + 3, y + 3, full, h - 6);
     }
 
-    private static void tip(GuiGraphics g, int x, int y) {
-        InterfaceArt.sprite(g, "luta/barra_ponta", x, y - 3);
-    }
-
     private static void number(GuiGraphics g, String text, int cx, int y) {
-        InterfaceArt.outlinedSign(g, text, cx, y + 6, InterfaceArt.LIGHT, InterfaceArt.NIGHT, 1, Align.CENTER);
+        InterfaceArt.outlinedSign(g, text, cx, y + 3, InterfaceArt.LIGHT, InterfaceArt.NIGHT, 1, Align.CENTER);
     }
 
     /** O fôlego debaixo d'água, no lugar das bolhas do Minecraft. */
@@ -201,7 +199,7 @@ public final class StatsHud {
     }
 
     /** Os estados do jogador, da esquerda para a direita, cada um com o tempo que falta escorrendo embaixo. */
-    private static boolean statuses(GuiGraphics g, Minecraft mc, LocalPlayer player, int left) {
+    private static void statuses(GuiGraphics g, Minecraft mc, LocalPlayer player, int left) {
         LONGEST.keySet().removeIf(effect -> !player.hasEffect(effect));
         int[] at = InterfaceLayout.ints("luta.estados");
         int x = left;
@@ -222,7 +220,6 @@ public final class StatsHud {
             }
             x += at[1];
         }
-        return x > left;
     }
 
     /** As beiradas vermelhas da vida baixa: a mesma vinheta com que o jogo avisa da borda do mundo. */
@@ -246,10 +243,10 @@ public final class StatsHud {
         RenderSystem.disableBlend();
     }
 
-    /** O chat fica em cima das barras, sempre na mesma altura. */
+    /** O chat fica acima da oficina e da placa, sempre na mesma altura. */
     public static void onChat(CustomizeGuiOverlayEvent.Chat event) {
         if (isShown(Minecraft.getInstance())) {
-            int top = InterfaceLayout.number("luta.estados") - 6;
+            int top = InterfaceLayout.ints("luta.oficina")[1] - 6;
             event.setPosY(Math.min(event.getPosY(), event.getGuiGraphics().guiHeight() - HudSheet.toGui(HudSheet.HEIGHT - top)));
         }
     }

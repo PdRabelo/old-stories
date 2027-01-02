@@ -424,12 +424,18 @@ def luta():
         l["x"] = x
     for l in sorted(lista, key=lambda l: "acesa" in l):                          # as acesas por cima das vizinhas
         casa(im, l.pop("x"), y, **l)
-    by, bh, recuo, vao = F["barras"]
-    bw = (w - 2 * recuo - vao) // 2
-    barra(im, x0 + recuo, by, bw, bh, 0.62, "vida", "275 / 443", rastro=0.09)
-    barra(im, x0 + recuo + bw + vao, by, bw, bh, 0.55, "folego", "68 / 124", True)
+    bx, by = F["barras"]
+    poe(im, "luta/vitais", bx, by)
+    letreiro.draw(im, 0, by + 23, "17", BRASS[4], center=bx + 23)
+    for dy, cor, n, valor in ((6, "vida", 101, "275 / 443"), (24, "mana", 130, "164 / 205")):
+        poe(im, "luta/barra_" + cor, bx + 46, by + dy, n, 14)
+        if cor == "vida":
+            poe(im, "luta/barra_rastro", bx + 46 + n, by + dy, 15, 14)
+        for dx, off in ((-1, 0), (1, 0), (0, -1), (0, 1), (0, 0)):
+            letreiro.draw(im, 0, by + dy + 3 + off, valor, NOITE if dx or off else CLARO, center=bx + 127 + dx)
+    poe(im, "luta/experiencia", bx + 46, by + 42, 93, 5)
     for i, (s, ruim, cheio) in enumerate((("last_breath", False, 0.7), ("forgetting", True, 0.4))):
-        x, y = x0 + recuo + i * F["estados"][1], F["estados"][0]
+        x, y = bx + i * F["estados"][1], F["estados"][0]
         poe(im, "luta/estado_ruim" if ruim else "luta/orelha", x, y)
         im.alpha_composite(Image.open(R.TEX / f"mob_effect/{s}.png").convert("RGBA").resize((16, 16), Image.LANCZOS), (x + 2, y + 2))
         d.rectangle([x, y + 21, x + round(20 * cheio) - 1, y + 22], fill=BRASS[4])
